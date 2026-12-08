@@ -9,6 +9,11 @@ import '../../features/market/domain/repositories/market_repository.dart';
 import '../../features/market/domain/usecases/market_usecases.dart';
 import '../../features/market/presentation/bloc/market_bloc.dart';
 import '../../features/settings/presentation/cubit/debug_settings_cubit.dart';
+import '../../features/watchlist/data/datasources/watchlist_local_datasource.dart';
+import '../../features/watchlist/data/repositories/watchlist_repository_impl.dart';
+import '../../features/watchlist/domain/repositories/watchlist_repository.dart';
+import '../../features/watchlist/domain/usecases/watchlist_usecases.dart';
+import '../../features/watchlist/presentation/bloc/watchlist_bloc.dart';
 import '../scheduling/flush_scheduler.dart';
 import '../storage/key_value_store.dart';
 import '../utils/clock.dart';
@@ -43,6 +48,7 @@ Future<void> configureDependencies({
     );
 
   _registerMarket(marketFeed ?? MockMarketFeedDataSource());
+  _registerWatchlists();
   _registerSettings();
 }
 
@@ -72,6 +78,42 @@ void _registerMarket(MarketFeedDataSource feed) {
         getLatestQuotes: sl(),
         watchQuotes: sl(),
         flushScheduler: sl(),
+      ),
+    );
+}
+
+void _registerWatchlists() {
+  sl
+    ..registerSingleton<WatchlistRepository>(
+      WatchlistRepositoryImpl(
+        local: WatchlistLocalDataSource(sl()),
+        knownSymbols: {
+          for (final stock in sl<MarketRepository>().stocks) stock.symbol,
+        },
+      ),
+    )
+    ..registerLazySingleton(() => GetWatchlists(sl()))
+    ..registerLazySingleton(() => WatchWatchlistFailures(sl()))
+    ..registerLazySingleton(() => ValidateWatchlistName(sl()))
+    ..registerLazySingleton(() => CreateWatchlist(sl(), sl()))
+    ..registerLazySingleton(() => RenameWatchlist(sl()))
+    ..registerLazySingleton(() => DeleteWatchlist(sl()))
+    ..registerLazySingleton(() => AddStockToWatchlist(sl(), sl()))
+    ..registerLazySingleton(() => RemoveStockFromWatchlist(sl()))
+    ..registerLazySingleton(() => ReorderWatchlistStocks(sl()))
+    ..registerLazySingleton(() => ResetWatchlists(sl()))
+    ..registerFactory(
+      () => WatchlistBloc(
+        getWatchlists: sl(),
+        watchFailures: sl(),
+        validateName: sl(),
+        create: sl(),
+        rename: sl(),
+        delete: sl(),
+        addStock: sl(),
+        removeStock: sl(),
+        reorder: sl(),
+        reset: sl(),
       ),
     );
 }

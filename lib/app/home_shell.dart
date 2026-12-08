@@ -1,11 +1,38 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/market/presentation/pages/markets_page.dart';
+import '../features/watchlist/presentation/pages/watchlist_page.dart';
+import 'navigation/home_tab_cubit.dart';
 
-/// Root screen. Hosts the top-level tabs.
+/// Root screen with bottom navigation between the top-level tabs.
+///
+/// Only the visible tab is built, so hidden tabs do no work on each tick;
+/// when a tab is shown again it reads the current prices immediately.
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key});
 
   @override
-  Widget build(BuildContext context) => const MarketsPage();
+  Widget build(BuildContext context) {
+    final tab = context.watch<HomeTabCubit>().state;
+    return Scaffold(
+      body: switch (tab) {
+        HomeTab.markets => const MarketsPage(),
+        HomeTab.watchlists => const WatchlistPage(),
+      },
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: tab.index,
+        onDestinationSelected: (index) =>
+            context.read<HomeTabCubit>().select(HomeTab.values[index]),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.show_chart), label: 'Markets'),
+          NavigationDestination(
+            icon: Icon(Icons.bookmarks_outlined),
+            selectedIcon: Icon(Icons.bookmarks),
+            label: 'Watchlists',
+          ),
+        ],
+      ),
+    );
+  }
 }
