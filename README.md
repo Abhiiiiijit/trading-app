@@ -14,6 +14,29 @@ prices.
 | 3 | **Buy/Sell ticket**: market orders at the live price, validated against a ₹10,00,000 wallet, with an order history | ✅ Done |
 | 4 | **Holdings**: live P&L per position, totals, sorting, sell from a holding | ✅ Done |
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/markets.png" width="200" alt="Markets"><br><sub>Markets: live prices</sub></td>
+    <td align="center"><img src="docs/screenshots/watchlist.png" width="200" alt="Watchlist"><br><sub>Watchlist: drag to reorder</sub></td>
+    <td align="center"><img src="docs/screenshots/ticket-buy.png" width="200" alt="Buy ticket"><br><sub>Buy ticket</sub></td>
+    <td align="center"><img src="docs/screenshots/ticket-validation.png" width="200" alt="Insufficient funds"><br><sub>Live validation</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/confirmation.png" width="200" alt="Order confirmation"><br><sub>Order confirmation</sub></td>
+    <td align="center"><img src="docs/screenshots/holdings.png" width="200" alt="Holdings"><br><sub>Holdings: live P&amp;L</sub></td>
+    <td align="center"><img src="docs/screenshots/holdings-resort.png" width="200" alt="Re-sort chip"><br><sub>Holdings: Re-sort chip</sub></td>
+    <td align="center"><img src="docs/screenshots/ticket-sell.png" width="200" alt="Sell ticket"><br><sub>Sell from a holding</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/orders.png" width="200" alt="Orders"><br><sub>Order history</sub></td>
+    <td align="center"><img src="docs/screenshots/debug-settings.png" width="200" alt="Debug settings"><br><sub>Debug settings: 20 ticks/s</sub></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
+
 ## Run it
 
 Requires the Flutter **stable** channel (built with Flutter 3.50 / Dart 3.14).
