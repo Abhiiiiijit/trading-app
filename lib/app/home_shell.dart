@@ -16,10 +16,15 @@ class HomeShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final tab = context.watch<HomeTabCubit>().state;
     return Scaffold(
-      body: switch (tab) {
-        HomeTab.markets => const MarketsPage(),
-        HomeTab.watchlists => const WatchlistPage(),
-      },
+      // Each tab gets its own ScaffoldMessenger so its SnackBars are laid out
+      // by the tab's Scaffold (moving its FAB up instead of covering it).
+      body: ScaffoldMessenger(
+        key: ValueKey(tab),
+        child: switch (tab) {
+          HomeTab.markets => const MarketsPage(),
+          HomeTab.watchlists => const WatchlistPage(),
+        },
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab.index,
         onDestinationSelected: (index) =>
