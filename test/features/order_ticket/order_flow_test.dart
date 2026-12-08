@@ -31,44 +31,53 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1));
   }
 
-  testWidgets('tap a row → ticket pre-filled → buy → confirmation → orders', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1080, 2340);
-    tester.view.devicePixelRatio = 2.6;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    'tap a row → ticket pre-filled → buy → confirmation → holdings → orders',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 2340);
+      tester.view.devicePixelRatio = 2.6;
+      addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const TradingApp());
-    await tester.pump();
+      await tester.pumpWidget(const TradingApp());
+      await tester.pump();
 
-    await tester.tap(row('INFY'));
-    await tester.pumpAndSettle();
-    expect(find.text('Infosys'), findsOneWidget);
-    expect(find.text('₹1,532.70'), findsOneWidget);
+      await tester.tap(row('INFY'));
+      await tester.pumpAndSettle();
+      expect(find.text('Infosys'), findsOneWidget);
+      expect(find.text('₹1,532.70'), findsOneWidget);
 
-    await tester.enterText(find.byKey(const ValueKey('quantity-field')), '10');
-    await tester.pump();
-    expect(find.text('BUY 10 INFY @ MARKET'), findsOneWidget);
-    expect(find.text('₹15,327.00'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey('quantity-field')),
+        '10',
+      );
+      await tester.pump();
+      expect(find.text('BUY 10 INFY @ MARKET'), findsOneWidget);
+      expect(find.text('₹15,327.00'), findsOneWidget);
 
-    // The LTP and projected value update while the form is open.
-    await tick(tester, 'INFY', 154000);
-    expect(find.text('₹1,540.00'), findsOneWidget);
-    expect(find.text('₹15,400.00'), findsOneWidget);
+      // The LTP and projected value update while the form is open.
+      await tick(tester, 'INFY', 154000);
+      expect(find.text('₹1,540.00'), findsOneWidget);
+      expect(find.text('₹15,400.00'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('submit-order')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('submit-order')));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Order executed'), findsOneWidget);
-    expect(find.text('BUY · 10 INFY @ ₹1,540.00'), findsOneWidget);
-    expect(find.text('₹9,84,600.00'), findsOneWidget); // balance after
+      expect(find.text('Order executed'), findsOneWidget);
+      expect(find.text('BUY · 10 INFY @ ₹1,540.00'), findsOneWidget);
+      expect(find.text('₹9,84,600.00'), findsOneWidget); // balance after
 
-    await tester.tap(find.text('View orders'));
-    await tester.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'Orders'), findsOneWidget);
-    expect(find.text('10 @ 1,540.00'), findsOneWidget);
-    expect(find.text('₹9,84,600.00'), findsOneWidget);
-  });
+      await tester.tap(find.text('View holdings'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, 'Holdings'), findsOneWidget);
+      expect(find.text('10 sh · Avg 1,540.00'), findsOneWidget);
+
+      await tester.tap(find.text('Orders'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, 'Orders'), findsOneWidget);
+      expect(find.text('10 @ 1,540.00'), findsOneWidget);
+      expect(find.text('₹9,84,600.00'), findsOneWidget);
+    },
+  );
 
   testWidgets('insufficient funds blocks submit with a clear error', (
     tester,
