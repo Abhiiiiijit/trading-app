@@ -42,7 +42,7 @@ final class SharedPreferencesKeyValueStore implements KeyValueStore {
 /// In-memory [KeyValueStore], handy for tests.
 final class InMemoryKeyValueStore implements KeyValueStore {
   InMemoryKeyValueStore([Map<String, String>? initial])
-      : _values = {...?initial};
+    : _values = {...?initial};
 
   final Map<String, String> _values;
 
