@@ -50,8 +50,14 @@ class ExplorePage extends StatelessWidget {
             const SliverToBoxAdapter(child: _Heading('Recently viewed')),
             SliverToBoxAdapter(child: _RecentlyViewed(symbols: recent)),
           ],
-          const SliverToBoxAdapter(child: _TopMovers()),
+          const SliverToBoxAdapter(
+            key: ValueKey('top-movers'),
+            child: _TopMovers(),
+          ),
+          // Keyed so the bloc and the movers toggle survive "Recently
+          // viewed" appearing above them.
           SliverToBoxAdapter(
+            key: const ValueKey('portfolio'),
             child: BlocProvider(
               create: (_) => sl<HoldingsBloc>(),
               child: const _PortfolioCard(),
