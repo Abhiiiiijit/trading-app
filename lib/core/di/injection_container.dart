@@ -1,0 +1,87 @@
+import 'package:get_it/get_it.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../features/market/data/datasources/market_feed_datasource.dart';
+import '../../features/market/data/datasources/mock_market_feed_datasource.dart';
+import '../../features/market/data/datasources/stock_universe_local_datasource.dart';
+import '../../features/market/data/repositories/market_repository_impl.dart';
+import '../../features/market/domain/repositories/market_repository.dart';
+import '../../features/market/domain/usecases/market_usecases.dart';
+import '../../features/market/presentation/bloc/market_bloc.dart';
+import '../../features/settings/presentation/cubit/debug_settings_cubit.dart';
+import '../scheduling/flush_scheduler.dart';
+import '../storage/key_value_store.dart';
+import '../utils/clock.dart';
+import '../utils/id_generator.dart';
+
+/// Service locator. Only the composition root (this file, `main.dart` and
+/// the app widget) reads from it; everything else receives dependencies
+/// through constructors.
+final sl = GetIt.instance;
+
+/// Wires data sources → repositories → use cases → blocs.
+///
+/// Parameters let tests substitute storage, the feed and the flush scheduler.
+Future<void> configureDependencies({
+  KeyValueStore? keyValueStore,
+  MarketFeedDataSource? marketFeed,
+  FlushScheduler? flushScheduler,
+  Clock? clock,
+}) async {
+  await sl.reset();
+
+  // Core
+  sl
+    ..registerSingleton<KeyValueStore>(
+      keyValueStore ??
+          SharedPreferencesKeyValueStore(await SharedPreferences.getInstance()),
+    )
+    ..registerSingleton<Clock>(clock ?? const SystemClock())
+    ..registerSingleton<IdGenerator>(TimeBasedIdGenerator())
+    ..registerSingleton<FlushScheduler>(
+      flushScheduler ?? const FrameFlushScheduler(),
+    );
+
+  _registerMarket(marketFeed ?? MockMarketFeedDataSource());
+  _registerSettings();
+}
+
+void _registerMarket(MarketFeedDataSource feed) {
+  final repository = MarketRepositoryImpl(
+    feed: feed,
+    universe: const StockUniverseLocalDataSource(),
+  )..start();
+
+  sl
+    ..registerSingleton<MarketRepository>(
+      repository,
+      dispose: (_) => repository.dispose(),
+    )
+    ..registerLazySingleton(() => GetStockUniverse(sl()))
+    ..registerLazySingleton(() => GetStock(sl()))
+    ..registerLazySingleton(() => WatchQuotes(sl()))
+    ..registerLazySingleton(() => WatchSymbolQuote(sl()))
+    ..registerLazySingleton(() => GetLatestQuote(sl()))
+    ..registerLazySingleton(() => GetLatestQuotes(sl()))
+    ..registerLazySingleton(() => GetFeedStatus(sl()))
+    ..registerLazySingleton(() => SetTickRate(sl()))
+    ..registerLazySingleton(() => SetFeedPaused(sl()))
+    ..registerFactory(
+      () => MarketBloc(
+        getStockUniverse: sl(),
+        getLatestQuotes: sl(),
+        watchQuotes: sl(),
+        flushScheduler: sl(),
+      ),
+    );
+}
+
+void _registerSettings() {
+  sl.registerFactory(
+    () => DebugSettingsCubit(
+      getFeedStatus: sl(),
+      setTickRate: sl(),
+      setFeedPaused: sl(),
+    ),
+  );
+}
