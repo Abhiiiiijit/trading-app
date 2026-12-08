@@ -5,7 +5,7 @@ import '../../../../core/money/money_formatter.dart';
 import '../../domain/entities/portfolio.dart';
 import '../bloc/portfolio_bloc.dart';
 
-/// Debug settings action: restore the starting wallet, clear everything else.
+/// Profile › Data action: restore the starting wallet, clear everything else.
 class ResetPortfolioTile extends StatelessWidget {
   const ResetPortfolioTile({super.key});
 
