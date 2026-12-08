@@ -6,18 +6,12 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/money/money_formatter.dart';
 import '../../../../core/widgets/change_text.dart';
 import '../../../../core/widgets/flash_on_change.dart';
+import '../../../../core/widgets/stock_logo.dart';
 import '../../domain/entities/quote.dart';
 import '../bloc/market_bloc.dart';
 
-/// Column widths shared by the header and every quote row.
-abstract final class QuoteColumns {
-  static const symbolFlex = 9;
-  static const ltpFlex = 7;
-  static const changeFlex = 6;
-  static const percentFlex = 7;
-}
-
-/// A dense live quote row: symbol (+ name), LTP, change, change %.
+/// A live quote row: logo, symbol and name, LTP with a flash, and the
+/// day's change.
 ///
 /// Binds to one symbol through a [BlocSelector], so a tick for any other stock
 /// does not rebuild this row. Because the binding is by symbol, not by list
@@ -28,13 +22,23 @@ class LiveQuoteTile extends StatelessWidget {
     required this.symbol,
     this.onTap,
     this.leading,
+    this.trailing,
     this.showName = true,
+    this.highlight = '',
   });
 
   final String symbol;
   final VoidCallback? onTap;
+
+  /// Shown before the logo (e.g. a drag handle).
   final Widget? leading;
+
+  /// Shown after the price (e.g. an add button).
+  final Widget? trailing;
   final bool showName;
+
+  /// Text to emphasise in the symbol and name (a search query).
+  final String highlight;
 
   @override
   Widget build(BuildContext context) {
@@ -42,26 +46,27 @@ class LiveQuoteTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(leading == null ? 16 : 4, 8, 16, 8),
+          padding: EdgeInsets.fromLTRB(leading == null ? 16 : 4, 10, 16, 10),
           child: Row(
             children: [
               ?leading,
+              StockLogo(symbol),
+              const SizedBox(width: 12),
               Expanded(
-                flex: QuoteColumns.symbolFlex,
-                child: _SymbolCell(symbol: symbol, showName: showName),
-              ),
-              Expanded(
-                flex:
-                    QuoteColumns.ltpFlex +
-                    QuoteColumns.changeFlex +
-                    QuoteColumns.percentFlex,
-                child: BlocSelector<MarketBloc, MarketState, Quote?>(
-                  selector: (state) => state.quoteOf(symbol),
-                  builder: (context, quote) => quote == null
-                      ? const _Unavailable()
-                      : _PriceCells(quote: quote),
+                child: _SymbolCell(
+                  symbol: symbol,
+                  showName: showName,
+                  highlight: highlight,
                 ),
               ),
+              const SizedBox(width: 8),
+              BlocSelector<MarketBloc, MarketState, Quote?>(
+                selector: (state) => state.quoteOf(symbol),
+                builder: (context, quote) => quote == null
+                    ? const _Unavailable()
+                    : _PriceCells(quote: quote),
+              ),
+              if (trailing != null) ...[const SizedBox(width: 8), trailing!],
             ],
           ),
         ),
@@ -71,10 +76,31 @@ class LiveQuoteTile extends StatelessWidget {
 }
 
 class _SymbolCell extends StatelessWidget {
-  const _SymbolCell({required this.symbol, required this.showName});
+  const _SymbolCell({
+    required this.symbol,
+    required this.showName,
+    required this.highlight,
+  });
 
   final String symbol;
   final bool showName;
+  final String highlight;
+
+  /// [text] with the first case-insensitive match of [highlight] emphasised.
+  TextSpan _span(String text, TextStyle emphasis) {
+    final at = highlight.isEmpty
+        ? -1
+        : text.toLowerCase().indexOf(highlight.toLowerCase());
+    if (at < 0) return TextSpan(text: text);
+    final end = at + highlight.length;
+    return TextSpan(
+      children: [
+        TextSpan(text: text.substring(0, at)),
+        TextSpan(text: text.substring(at, end), style: emphasis),
+        TextSpan(text: text.substring(end)),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -84,12 +110,16 @@ class _SymbolCell extends StatelessWidget {
             (bloc) => bloc.state.stockOf(symbol)?.name,
           )
         : null;
+    final emphasis = TextStyle(
+      color: theme.colorScheme.primary,
+      fontWeight: FontWeight.w800,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          symbol,
+        Text.rich(
+          _span(symbol, emphasis),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.titleSmall?.copyWith(
@@ -97,8 +127,8 @@ class _SymbolCell extends StatelessWidget {
           ),
         ),
         if (name != null)
-          Text(
-            name,
+          Text.rich(
+            _span(name, emphasis),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall?.copyWith(
@@ -119,41 +149,41 @@ class _PriceCells extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final small = textTheme.bodySmall!;
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
-          flex: QuoteColumns.ltpFlex,
-          child: FlashOnChange(
-            changeToken: quote.sequence,
-            direction: switch (quote.direction) {
-              TickDirection.up => FlashDirection.up,
-              TickDirection.down => FlashDirection.down,
-              TickDirection.unchanged => FlashDirection.none,
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-              child: Text(
-                MoneyFormatter.price(quote.lastPrice),
-                textAlign: TextAlign.end,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.fade,
-                style: AppTextStyles.numeric(textTheme.titleSmall!)
-                    .copyWith(fontWeight: FontWeight.w500),
-              ),
+        FlashOnChange(
+          changeToken: quote.sequence,
+          direction: switch (quote.direction) {
+            TickDirection.up => FlashDirection.up,
+            TickDirection.down => FlashDirection.down,
+            TickDirection.unchanged => FlashDirection.none,
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+            child: Text(
+              MoneyFormatter.price(quote.lastPrice),
+              textAlign: TextAlign.end,
+              maxLines: 1,
+              style: AppTextStyles.numeric(textTheme.titleSmall!)
+                  .copyWith(fontWeight: FontWeight.w600),
             ),
           ),
         ),
-        Expanded(
-          flex: QuoteColumns.changeFlex,
-          child: ChangeAmountText(quote.change, style: small),
-        ),
-        Expanded(
-          flex: QuoteColumns.percentFlex,
-          child: ChangePercentText(
-            quote.changePercent,
-            directionSign: quote.change.sign,
-            style: small,
+        Padding(
+          padding: const EdgeInsets.only(right: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ChangeAmountText(quote.change, style: small),
+              const SizedBox(width: 6),
+              ChangePercentText(
+                quote.changePercent,
+                directionSign: quote.change.sign,
+                style: small,
+              ),
+            ],
           ),
         ),
       ],
@@ -171,35 +201,4 @@ class _Unavailable extends StatelessWidget {
     style: Theme.of(context).textTheme.bodySmall
         ?.copyWith(color: context.marketColors.textDisabled),
   );
-}
-
-/// Column header matching [LiveQuoteTile]'s layout.
-class QuoteHeader extends StatelessWidget {
-  const QuoteHeader({super.key, this.leadingWidth = 0});
-
-  final double leadingWidth;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.labelSmall?.copyWith(
-      color: context.marketColors.textSecondary,
-      letterSpacing: 0.6,
-    );
-    Widget cell(String text, int flex, {TextAlign align = TextAlign.end}) =>
-        Expanded(
-          flex: flex,
-          child: Text(text, textAlign: align, style: style),
-        );
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16 + leadingWidth, 8, 16, 8),
-      child: Row(
-        children: [
-          cell('SYMBOL', QuoteColumns.symbolFlex, align: TextAlign.start),
-          cell('LTP', QuoteColumns.ltpFlex),
-          cell('CHG', QuoteColumns.changeFlex),
-          cell('CHG%', QuoteColumns.percentFlex),
-        ],
-      ),
-    );
-  }
 }

@@ -7,6 +7,7 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/money/money_formatter.dart';
 import '../../../../core/widgets/change_text.dart';
 import '../../../../core/widgets/flash_on_change.dart';
+import '../../../../core/widgets/stock_logo.dart';
 import '../../../market/domain/entities/quote.dart';
 import '../../../portfolio/domain/entities/order_side.dart';
 import '../cubit/order_ticket_cubit.dart';
@@ -61,14 +62,28 @@ class _OrderTicketPageState extends State<OrderTicketPage> {
             : colors.sell;
         return Scaffold(
           appBar: AppBar(
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            titleSpacing: 0,
+            title: Row(
               children: [
-                Text(state.stock.symbol),
-                Text(
-                  state.stock.name,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: colors.textSecondary),
+                StockLogo(state.stock.symbol, size: 36),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        state.stock.symbol,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      Text(
+                        state.stock.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: colors.textSecondary),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

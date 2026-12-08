@@ -1,9 +1,11 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_app/app/app.dart';
 import 'package:trading_app/core/di/injection_container.dart';
 import 'package:trading_app/core/scheduling/flush_scheduler.dart';
 import 'package:trading_app/core/storage/key_value_store.dart';
+
+import 'package:trading_app/features/market/presentation/pages/explore_page.dart';
+import 'package:trading_app/features/market/presentation/widgets/live_quote_tile.dart';
 
 import '../../../helpers/manual_feed.dart';
 
@@ -19,25 +21,30 @@ void main() {
     );
   });
 
+  Finder inRow(String symbol, String text) => find.descendant(
+    of: find.byWidgetPredicate((w) => w is LiveQuoteTile && w.symbol == symbol),
+    matching: find.text(text),
+  );
+
   testWidgets('shows the stocks and updates a row in place on a tick', (
     tester,
   ) async {
     await tester.pumpWidget(const TradingApp());
     await tester.pump();
 
-    expect(find.widgetWithText(AppBar, 'Markets'), findsOneWidget);
-    expect(find.text('RELIANCE'), findsOneWidget);
-    expect(find.text('2,945.35'), findsOneWidget);
+    expect(find.byType(ExplorePage), findsOneWidget);
+    expect(inRow('RELIANCE', 'RELIANCE'), findsOneWidget);
+    expect(inRow('RELIANCE', '2,945.35'), findsOneWidget);
 
     feed.push('RELIANCE', 295000);
     // flush timer → bloc event → emit → rebuild
     await tester.pump(const Duration(milliseconds: 1));
     await tester.pump(const Duration(milliseconds: 1));
 
-    expect(find.text('2,950.00'), findsOneWidget);
-    expect(find.text('2,945.35'), findsNothing);
-    expect(find.text('+4.65'), findsOneWidget);
-    expect(find.text('▲ +0.16%'), findsOneWidget);
+    expect(inRow('RELIANCE', '2,950.00'), findsOneWidget);
+    expect(inRow('RELIANCE', '2,945.35'), findsNothing);
+    expect(inRow('RELIANCE', '+4.65'), findsOneWidget);
+    expect(inRow('RELIANCE', '▲ +0.16%'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1)); // let the flash finish
   });
 }
