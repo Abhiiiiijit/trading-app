@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
+import 'app_text_styles.dart';
 
 abstract final class AppTheme {
   static ThemeData dark() => _build(
@@ -52,6 +53,7 @@ abstract final class AppTheme {
     final base = ThemeData(
       useMaterial3: true,
       brightness: brightness,
+      fontFamily: AppTextStyles.fontFamily,
       colorScheme: scheme,
       scaffoldBackgroundColor: background,
       extensions: [market],
