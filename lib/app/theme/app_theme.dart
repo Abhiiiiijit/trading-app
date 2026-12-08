@@ -4,24 +4,24 @@ import 'app_colors.dart';
 
 abstract final class AppTheme {
   static ThemeData dark() => _build(
-        brightness: Brightness.dark,
-        background: const Color(0xFF0B0F14),
-        surface: const Color(0xFF121821),
-        primary: const Color(0xFF4C8DFF),
-        textPrimary: const Color(0xFFE6EDF3),
-        error: const Color(0xFFFF6B6B),
-        market: MarketColors.dark,
-      );
+    brightness: Brightness.dark,
+    background: const Color(0xFF0B0F14),
+    surface: const Color(0xFF121821),
+    primary: const Color(0xFF4C8DFF),
+    textPrimary: const Color(0xFFE6EDF3),
+    error: const Color(0xFFFF6B6B),
+    market: MarketColors.dark,
+  );
 
   static ThemeData light() => _build(
-        brightness: Brightness.light,
-        background: const Color(0xFFF7F9FC),
-        surface: const Color(0xFFFFFFFF),
-        primary: const Color(0xFF2563EB),
-        textPrimary: const Color(0xFF0F172A),
-        error: const Color(0xFFDC2626),
-        market: MarketColors.light,
-      );
+    brightness: Brightness.light,
+    background: const Color(0xFFF7F9FC),
+    surface: const Color(0xFFFFFFFF),
+    primary: const Color(0xFF2563EB),
+    textPrimary: const Color(0xFF0F172A),
+    error: const Color(0xFFDC2626),
+    market: MarketColors.light,
+  );
 
   static ThemeData _build({
     required Brightness brightness,
@@ -32,21 +32,22 @@ abstract final class AppTheme {
     required Color error,
     required MarketColors market,
   }) {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: primary,
-      brightness: brightness,
-    ).copyWith(
-      primary: primary,
-      onPrimary: Colors.white,
-      surface: surface,
-      onSurface: textPrimary,
-      onSurfaceVariant: market.textSecondary,
-      surfaceContainerHigh: market.surfaceElevated,
-      surfaceContainerHighest: market.surfaceElevated,
-      outline: market.divider,
-      outlineVariant: market.divider,
-      error: error,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: primary,
+          brightness: brightness,
+        ).copyWith(
+          primary: primary,
+          onPrimary: Colors.white,
+          surface: surface,
+          onSurface: textPrimary,
+          onSurfaceVariant: market.textSecondary,
+          surfaceContainerHigh: market.surfaceElevated,
+          surfaceContainerHighest: market.surfaceElevated,
+          outline: market.divider,
+          outlineVariant: market.divider,
+          error: error,
+        );
 
     final base = ThemeData(
       useMaterial3: true,
