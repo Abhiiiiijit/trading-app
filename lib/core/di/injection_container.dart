@@ -21,7 +21,12 @@ import '../../features/portfolio/domain/entities/order_side.dart';
 import '../../features/portfolio/domain/repositories/portfolio_repository.dart';
 import '../../features/portfolio/domain/usecases/portfolio_usecases.dart';
 import '../../features/portfolio/presentation/bloc/portfolio_bloc.dart';
+import '../../features/settings/data/datasources/preferences_local_datasource.dart';
+import '../../features/settings/data/repositories/preferences_repository_impl.dart';
+import '../../features/settings/domain/repositories/preferences_repository.dart';
+import '../../features/settings/domain/usecases/preferences_usecases.dart';
 import '../../features/settings/presentation/cubit/debug_settings_cubit.dart';
+import '../../features/settings/presentation/cubit/preferences_cubit.dart';
 import '../../features/watchlist/data/datasources/watchlist_local_datasource.dart';
 import '../../features/watchlist/data/repositories/watchlist_repository_impl.dart';
 import '../../features/watchlist/domain/repositories/watchlist_repository.dart';
@@ -204,11 +209,27 @@ void _registerHoldings() {
 }
 
 void _registerSettings() {
-  sl.registerFactory(
-    () => DebugSettingsCubit(
-      getFeedStatus: sl(),
-      setTickRate: sl(),
-      setFeedPaused: sl(),
-    ),
-  );
+  sl
+    ..registerFactory(
+      () => DebugSettingsCubit(
+        getFeedStatus: sl(),
+        setTickRate: sl(),
+        setFeedPaused: sl(),
+      ),
+    )
+    ..registerSingleton<PreferencesRepository>(
+      PreferencesRepositoryImpl(local: PreferencesLocalDataSource(sl())),
+    )
+    ..registerLazySingleton(() => GetAppearance(sl()))
+    ..registerLazySingleton(() => SaveAppearance(sl()))
+    ..registerLazySingleton(() => GetUserProfile(sl()))
+    ..registerLazySingleton(() => UpdateUserProfile(sl()))
+    ..registerFactory(
+      () => PreferencesCubit(
+        getAppearance: sl(),
+        getProfile: sl(),
+        saveAppearance: sl(),
+        updateProfile: sl(),
+      ),
+    );
 }

@@ -26,8 +26,8 @@ class MarketColors extends ThemeExtension<MarketColors> {
     gain: Color(0xFF1FC77E),
     loss: Color(0xFFFF5A5F),
     unchanged: Color(0xFF8B98A9),
-    gainFlash: Color(0x2E1FC77E), // 18 %
-    lossFlash: Color(0x2EFF5A5F), // 18 %
+    gainFlash: Color(0xFF12352A),
+    lossFlash: Color(0xFF3A1C22),
     buy: Color(0xFF12A366),
     sell: Color(0xFFE5484D),
     warning: Color(0xFFF5A524),
@@ -39,19 +39,19 @@ class MarketColors extends ThemeExtension<MarketColors> {
   );
 
   static const light = MarketColors(
-    gain: Color(0xFF0E9F6E),
-    loss: Color(0xFFE02424),
-    unchanged: Color(0xFF64748B),
-    gainFlash: Color(0x240E9F6E), // 14 %
-    lossFlash: Color(0x24E02424), // 14 %
-    buy: Color(0xFF0E9F6E),
-    sell: Color(0xFFE02424),
-    warning: Color(0xFFB45309),
-    surfaceElevated: Color(0xFFF0F3F8),
-    divider: Color(0xFFE2E8F0),
-    textSecondary: Color(0xFF64748B),
-    textDisabled: Color(0xFFA0AEC0),
-    live: Color(0xFF0E9F6E),
+    gain: Color(0xFF146C2E),
+    loss: Color(0xFFBA1A1A),
+    unchanged: Color(0xFF49454F),
+    gainFlash: Color(0xFFCDEFD6),
+    lossFlash: Color(0xFFFFDAD6),
+    buy: Color(0xFF146C2E),
+    sell: Color(0xFFBA1A1A),
+    warning: Color(0xFF8C5000),
+    surfaceElevated: Color(0xFFECE6F0),
+    divider: Color(0xFFCAC4D0),
+    textSecondary: Color(0xFF49454F),
+    textDisabled: Color(0xFF938F99),
+    live: Color(0xFF146C2E),
   );
 
   final Color gain;
