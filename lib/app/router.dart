@@ -9,6 +9,7 @@ import '../features/order_ticket/presentation/pages/order_confirmation_page.dart
 import '../features/order_ticket/presentation/pages/order_ticket_page.dart';
 import '../features/portfolio/domain/entities/order.dart';
 import '../features/portfolio/domain/entities/order_side.dart';
+import '../features/portfolio/presentation/widgets/reset_portfolio_tile.dart';
 import '../features/settings/presentation/pages/debug_settings_page.dart';
 import '../features/watchlist/presentation/widgets/reset_watchlists_tile.dart';
 import 'navigation/home_tab_cubit.dart';
@@ -18,8 +19,9 @@ abstract final class AppRouter {
   static Future<void> openDebugSettings(BuildContext context) {
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            const DebugSettingsPage(dataActions: [ResetWatchlistsTile()]),
+        builder: (_) => const DebugSettingsPage(
+          dataActions: [ResetPortfolioTile(), ResetWatchlistsTile()],
+        ),
       ),
     );
   }
