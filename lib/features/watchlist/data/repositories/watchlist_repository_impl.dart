@@ -65,7 +65,14 @@ final class WatchlistRepositoryImpl implements WatchlistRepository {
       for (final w in _watchlists) WatchlistModel.fromEntity(w),
     ];
     _writes.run(() => _local.write(snapshot)).catchError((Object _) {
-      _failures.add(const StorageFailure('Could not save your watchlists'));
+      const failure = StorageFailure('Could not save your watchlists');
+      // Nobody listening yet (e.g. the seed write at startup): keep it for
+      // the first subscriber instead of dropping it.
+      if (_failures.hasListener) {
+        _failures.add(failure);
+      } else {
+        _startupFailure ??= failure;
+      }
     });
   }
 
