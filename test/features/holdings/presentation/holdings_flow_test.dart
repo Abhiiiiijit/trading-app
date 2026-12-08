@@ -4,6 +4,7 @@ import 'package:trading_app/app/app.dart';
 import 'package:trading_app/core/di/injection_container.dart';
 import 'package:trading_app/core/scheduling/flush_scheduler.dart';
 import 'package:trading_app/core/storage/key_value_store.dart';
+import 'package:trading_app/features/market/presentation/pages/explore_page.dart';
 import 'package:trading_app/features/portfolio/domain/entities/order_side.dart';
 import 'package:trading_app/features/portfolio/domain/usecases/portfolio_usecases.dart';
 
@@ -52,7 +53,7 @@ void main() {
   }
 
   Future<void> openHoldings(WidgetTester tester) async {
-    await tester.tap(find.text('Holdings'));
+    await tester.tap(find.byKey(const ValueKey('section-holdings')));
     await tester.pumpAndSettle();
   }
 
@@ -63,9 +64,9 @@ void main() {
     await pumpApp(tester);
     await openHoldings(tester);
     expect(find.text('No holdings yet'), findsOneWidget);
-    await tester.tap(find.text('Explore markets'));
+    await tester.tap(find.text('Explore stocks'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'Markets'), findsOneWidget);
+    expect(find.byType(ExplorePage), findsOneWidget);
   });
 
   testWidgets('rows and totals follow live prices', (tester) async {

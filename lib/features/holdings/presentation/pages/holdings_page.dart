@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/widgets/section_scaffold.dart';
+
 import '../../../../app/navigation/home_tab_cubit.dart';
 import '../../../../app/router.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -37,38 +39,21 @@ class _HoldingsView extends StatelessWidget {
     final isEmpty = context.select<HoldingsBloc, bool>(
       (bloc) => bloc.state.isEmpty,
     );
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Holdings'),
-        actions: [
-          if (!isEmpty)
-            IconButton(
-              key: const ValueKey('holdings-sort'),
-              tooltip: 'Sort',
-              icon: const Icon(Icons.sort),
-              onPressed: () => _pickSort(context),
-            ),
-        ],
-      ),
+    return SectionScaffold(
       body: isEmpty
           ? EmptyState(
               icon: Icons.account_balance_wallet_outlined,
               title: 'No holdings yet',
               message:
-                  'Buy a stock from Markets or a watchlist and it will show '
+                  'Buy a stock from Explore or a watchlist and it will show '
                   'up here with live P&L.',
-              actionLabel: 'Explore markets',
-              onAction: () =>
-                  context.read<HomeTabCubit>().select(HomeTab.markets),
+              actionLabel: 'Explore stocks',
+              onAction: () => context.read<HomeTabCubit>().showSection(
+                StocksSection.explore,
+              ),
             )
           : const _HoldingsList(),
     );
-  }
-
-  Future<void> _pickSort(BuildContext context) async {
-    final bloc = context.read<HoldingsBloc>();
-    final sort = await showHoldingsSortSheet(context, bloc.state.sort);
-    if (sort != null) bloc.add(HoldingsSortChanged(sort));
   }
 }
 
@@ -86,9 +71,8 @@ class _HoldingsList extends StatelessWidget {
       slivers: [
         const SliverToBoxAdapter(child: HoldingsSummaryCard()),
         const SliverToBoxAdapter(child: _SortBar()),
-        SliverList.separated(
+        SliverList.builder(
           itemCount: order.length,
-          separatorBuilder: (_, _) => const Divider(indent: 16),
           itemBuilder: (context, index) {
             final symbol = order[index];
             return HoldingTile(
@@ -102,14 +86,17 @@ class _HoldingsList extends StatelessWidget {
             );
           },
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
+        const SliverSafeArea(
+          top: false,
+          sliver: SliverToBoxAdapter(child: SizedBox(height: 16)),
+        ),
       ],
     );
   }
 }
 
-/// "3 holdings · P&L (Highest first)" plus a re-sort chip when live
-/// prices have moved rows out of order.
+/// "3 holdings · P&L ↓" with the sort button, plus a re-sort chip when
+/// live prices have moved rows out of order.
 class _SortBar extends StatelessWidget {
   const _SortBar();
 
@@ -126,13 +113,16 @@ class _SortBar extends StatelessWidget {
     final secondary = Theme.of(context).textTheme.bodySmall
         ?.copyWith(color: context.marketColors.textSecondary);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+      padding: const EdgeInsets.fromLTRB(16, 4, 4, 0),
       child: Row(
         children: [
           Expanded(
             child: Text(
               '$count ${count == 1 ? 'holding' : 'holdings'} · '
-              '${sort.field.label} (${sortDirectionLabel(sort)})',
+              '${sort.field.label} ${sort.descending ? '↓' : '↑'}',
+              semanticsLabel:
+                  '$count ${count == 1 ? 'holding' : 'holdings'}, sorted by '
+                  '${sort.field.label}, ${sortDirectionLabel(sort)}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: secondary,
@@ -152,8 +142,20 @@ class _SortBar extends StatelessWidget {
                   )
                 : const SizedBox(height: 40),
           ),
+          IconButton(
+            key: const ValueKey('holdings-sort'),
+            tooltip: 'Sort',
+            icon: const Icon(Icons.sort),
+            onPressed: () => _pickSort(context),
+          ),
         ],
       ),
     );
   }
+}
+
+Future<void> _pickSort(BuildContext context) async {
+  final bloc = context.read<HoldingsBloc>();
+  final sort = await showHoldingsSortSheet(context, bloc.state.sort);
+  if (sort != null) bloc.add(HoldingsSortChanged(sort));
 }

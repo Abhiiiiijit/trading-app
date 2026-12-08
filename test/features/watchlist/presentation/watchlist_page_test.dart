@@ -28,7 +28,7 @@ void main() {
   Future<void> openWatchlists(WidgetTester tester) async {
     await tester.pumpWidget(const TradingApp());
     await tester.pump();
-    await tester.tap(find.text('Watchlists').last);
+    await tester.tap(find.byKey(const ValueKey('section-watchlists')));
     await tester.pumpAndSettle();
   }
 
@@ -119,7 +119,13 @@ void main() {
 
     // A removed stock no longer renders or receives ticks.
     await tick(tester, 'INFY', 150000);
-    expect(find.text('1,500.00'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(LiveQuoteTile),
+        matching: find.text('1,500.00'),
+      ),
+      findsNothing,
+    );
 
     await tester.tap(find.text('UNDO'));
     await tester.pumpAndSettle();

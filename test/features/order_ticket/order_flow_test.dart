@@ -4,7 +4,9 @@ import 'package:trading_app/app/app.dart';
 import 'package:trading_app/core/di/injection_container.dart';
 import 'package:trading_app/core/scheduling/flush_scheduler.dart';
 import 'package:trading_app/core/storage/key_value_store.dart';
+import 'package:trading_app/features/holdings/presentation/pages/holdings_page.dart';
 import 'package:trading_app/features/market/presentation/widgets/live_quote_tile.dart';
+import 'package:trading_app/features/portfolio/presentation/pages/orders_page.dart';
 
 import '../../helpers/manual_feed.dart';
 
@@ -68,12 +70,12 @@ void main() {
 
       await tester.tap(find.text('View holdings'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, 'Holdings'), findsOneWidget);
+      expect(find.byType(HoldingsPage), findsOneWidget);
       expect(find.text('10 sh · Avg 1,540.00'), findsOneWidget);
 
-      await tester.tap(find.text('Orders'));
+      await tester.tap(find.byKey(const ValueKey('section-orders')));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, 'Orders'), findsOneWidget);
+      expect(find.byType(OrdersPage), findsOneWidget);
       expect(find.text('10 @ 1,540.00'), findsOneWidget);
       expect(find.text('₹9,84,600.00'), findsOneWidget);
     },
@@ -128,7 +130,7 @@ void main() {
     );
     await tester.pumpWidget(const TradingApp());
     await tester.pump();
-    await tester.tap(find.text('Orders').last);
+    await tester.tap(find.byKey(const ValueKey('section-orders')));
     await tester.pumpAndSettle();
 
     expect(find.text('100 @ 432.85'), findsOneWidget);

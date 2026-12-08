@@ -10,6 +10,7 @@ class WatchlistSelector extends StatelessWidget {
     required this.selectedId,
     required this.onSelected,
     required this.onCreate,
+    this.trailing,
   });
 
   final List<Watchlist> watchlists;
@@ -17,9 +18,12 @@ class WatchlistSelector extends StatelessWidget {
   final ValueChanged<String> onSelected;
   final VoidCallback onCreate;
 
+  /// Pinned after the chips (the selected watchlist's menu).
+  final Widget? trailing;
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    final chips = SizedBox(
       height: 52,
       child: ListView(
         key: const PageStorageKey('watchlist-chips'),
@@ -32,6 +36,7 @@ class WatchlistSelector extends StatelessWidget {
               child: ChoiceChip(
                 key: ValueKey('chip-${watchlist.id}'),
                 label: Text(watchlist.name),
+                showCheckmark: true,
                 selected: watchlist.id == selectedId,
                 onSelected: (_) => onSelected(watchlist.id),
               ),
@@ -44,6 +49,13 @@ class WatchlistSelector extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (trailing == null) return chips;
+    return Row(
+      children: [
+        Expanded(child: chips),
+        trailing!,
+      ],
     );
   }
 }

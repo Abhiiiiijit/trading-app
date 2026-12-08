@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/di/injection_container.dart';
 import '../features/market/presentation/bloc/market_bloc.dart';
+import '../features/market/presentation/cubit/recently_viewed_cubit.dart';
 import '../features/portfolio/presentation/bloc/portfolio_bloc.dart';
 import '../features/settings/domain/entities/appearance.dart';
 import '../features/settings/presentation/cubit/debug_settings_cubit.dart';
@@ -33,6 +34,7 @@ class TradingApp extends StatelessWidget {
           create: (_) => sl<PortfolioBloc>(),
         ),
         BlocProvider<HomeTabCubit>(create: (_) => HomeTabCubit()),
+        BlocProvider<RecentlyViewedCubit>(create: (_) => RecentlyViewedCubit()),
         BlocProvider<PreferencesCubit>(create: (_) => sl<PreferencesCubit>()),
       ],
       child: Builder(
