@@ -46,9 +46,14 @@ class ChangePercentText extends StatelessWidget {
     this.style,
     this.showArrow = true,
     this.textAlign = TextAlign.end,
+    this.directionSign,
   });
 
   final Percent percent;
+
+  /// Direction to show when it differs from the rounded percentage, e.g. a
+  /// +₹0.05 move that rounds to 0.00 % should still read as "up".
+  final int? directionSign;
   final TextStyle? style;
   final bool showArrow;
   final TextAlign textAlign;
@@ -56,7 +61,8 @@ class ChangePercentText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = style ?? Theme.of(context).textTheme.bodyMedium!;
-    final arrow = switch (percent.sign) {
+    final sign = directionSign ?? percent.sign;
+    final arrow = switch (sign) {
       > 0 => '▲ ',
       < 0 => '▼ ',
       _ => '',

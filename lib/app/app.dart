@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../core/di/injection_container.dart';
 import '../features/market/presentation/bloc/market_bloc.dart';
 import '../features/settings/presentation/cubit/debug_settings_cubit.dart';
+import '../features/watchlist/presentation/bloc/watchlist_bloc.dart';
 import 'home_shell.dart';
+import 'navigation/home_tab_cubit.dart';
 import 'theme/app_theme.dart';
 
 class TradingApp extends StatelessWidget {
@@ -22,6 +24,8 @@ class TradingApp extends StatelessWidget {
         BlocProvider<DebugSettingsCubit>(
           create: (_) => sl<DebugSettingsCubit>(),
         ),
+        BlocProvider<WatchlistBloc>(create: (_) => sl<WatchlistBloc>()),
+        BlocProvider<HomeTabCubit>(create: (_) => HomeTabCubit()),
       ],
       child: BlocSelector<DebugSettingsCubit, DebugSettingsState, bool>(
         selector: (state) => state.showPerformanceOverlay,

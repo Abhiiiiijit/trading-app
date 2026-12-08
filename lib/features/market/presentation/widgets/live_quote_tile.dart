@@ -150,7 +150,11 @@ class _PriceCells extends StatelessWidget {
         ),
         Expanded(
           flex: QuoteColumns.percentFlex,
-          child: ChangePercentText(quote.changePercent, style: small),
+          child: ChangePercentText(
+            quote.changePercent,
+            directionSign: quote.change.sign,
+            style: small,
+          ),
         ),
       ],
     );
