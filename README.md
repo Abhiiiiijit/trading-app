@@ -88,6 +88,15 @@ the top. Lists scroll underneath the bottom bar.
   - **Data:** counts of holdings, orders and watchlists; *Reset portfolio* and *Reset watchlists*, each behind a confirmation dialog.
   - **About:** version, how the simulator and paper money work, credits and open-source licences.
 
+## Backend plan
+
+The app runs fully offline today. [`docs/BACKEND_PLAN.md`](docs/BACKEND_PLAN.md)
+plans a Java **Spring Boot** server for it: a shared price simulator streamed
+over WebSocket, atomic server-side order execution with idempotency keys,
+per-user watchlists, portfolio and profile in PostgreSQL, JWT auth, the API
+and schema, and how the Flutter data layer swaps from local to remote. It is a
+plan only; nothing is built yet.
+
 ## Architecture
 
 Clean Architecture with feature-first folders. BLoC handles presentation
