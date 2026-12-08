@@ -108,7 +108,7 @@ class _HoldingsList extends StatelessWidget {
   }
 }
 
-/// "3 holdings · Sorted by P&L, highest first" plus a re-sort chip when live
+/// "3 holdings · P&L (Highest first)" plus a re-sort chip when live
 /// prices have moved rows out of order.
 class _SortBar extends StatelessWidget {
   const _SortBar();
@@ -132,7 +132,7 @@ class _SortBar extends StatelessWidget {
           Expanded(
             child: Text(
               '$count ${count == 1 ? 'holding' : 'holdings'} · '
-              '${sort.field.label}, ${sortDirectionLabel(sort).toLowerCase()}',
+              '${sort.field.label} (${sortDirectionLabel(sort)})',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: secondary,
