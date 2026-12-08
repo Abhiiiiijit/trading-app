@@ -5,7 +5,8 @@ final class StorageException implements Exception {
   final Object? cause;
 
   @override
-  String toString() => 'StorageException: $message${cause == null ? '' : ' ($cause)'}';
+  String toString() =>
+      'StorageException: $message${cause == null ? '' : ' ($cause)'}';
 }
 
 /// Thrown by data sources when stored data cannot be decoded.
@@ -15,5 +16,6 @@ final class CorruptDataException implements Exception {
   final Object? cause;
 
   @override
-  String toString() => 'CorruptDataException: $message${cause == null ? '' : ' ($cause)'}';
+  String toString() =>
+      'CorruptDataException: $message${cause == null ? '' : ' ($cause)'}';
 }

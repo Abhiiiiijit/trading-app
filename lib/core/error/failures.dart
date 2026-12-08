@@ -28,10 +28,10 @@ final class InvalidQuantityFailure extends Failure {
 /// A buy order costs more than the available balance.
 final class InsufficientFundsFailure extends Failure {
   InsufficientFundsFailure({required this.required, required this.available})
-      : super(
-          'Insufficient funds: need '
-          '${MoneyFormatter.format(required - available)} more',
-        );
+    : super(
+        'Insufficient funds: need '
+        '${MoneyFormatter.format(required - available)} more',
+      );
 
   final Money required;
   final Money available;
@@ -49,11 +49,11 @@ final class InsufficientHoldingFailure extends Failure {
     required this.requested,
     required this.held,
   }) : super(
-          held == 0
-              ? "You don't hold any $symbol"
-              : 'You can sell at most ${MoneyFormatter.quantity(held)} '
-                  '$symbol',
-        );
+         held == 0
+             ? "You don't hold any $symbol"
+             : 'You can sell at most ${MoneyFormatter.quantity(held)} '
+                   '$symbol',
+       );
 
   final String symbol;
   final int requested;
@@ -66,7 +66,7 @@ final class InsufficientHoldingFailure extends Failure {
 /// No live price is available for the symbol.
 final class PriceUnavailableFailure extends Failure {
   const PriceUnavailableFailure(this.symbol)
-      : super('No live price available for $symbol');
+    : super('No live price available for $symbol');
 
   final String symbol;
 }
@@ -92,8 +92,10 @@ final class WatchlistLimitFailure extends Failure {
 }
 
 final class DuplicateStockFailure extends Failure {
-  const DuplicateStockFailure({required this.symbol, required this.watchlistName})
-      : super('$symbol is already in $watchlistName');
+  const DuplicateStockFailure({
+    required this.symbol,
+    required this.watchlistName,
+  }) : super('$symbol is already in $watchlistName');
 
   final String symbol;
   final String watchlistName;

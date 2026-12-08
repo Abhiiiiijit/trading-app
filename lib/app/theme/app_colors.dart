@@ -70,10 +70,10 @@ class MarketColors extends ThemeExtension<MarketColors> {
 
   /// Colour for a signed value: positive → gain, negative → loss.
   Color forSign(int sign) => switch (sign) {
-        > 0 => gain,
-        < 0 => loss,
-        _ => unchanged,
-      };
+    > 0 => gain,
+    < 0 => loss,
+    _ => unchanged,
+  };
 
   @override
   MarketColors copyWith({

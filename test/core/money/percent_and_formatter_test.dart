@@ -41,8 +41,14 @@ void main() {
     });
 
     test('formats percent', () {
-      expect(MoneyFormatter.percent(const Percent.fromBasisPoints(42)), '+0.42%');
-      expect(MoneyFormatter.percent(const Percent.fromBasisPoints(-105)), '-1.05%');
+      expect(
+        MoneyFormatter.percent(const Percent.fromBasisPoints(42)),
+        '+0.42%',
+      );
+      expect(
+        MoneyFormatter.percent(const Percent.fromBasisPoints(-105)),
+        '-1.05%',
+      );
       expect(MoneyFormatter.percent(Percent.zero), '0.00%');
       expect(
         MoneyFormatter.percent(const Percent.fromBasisPoints(123456)),

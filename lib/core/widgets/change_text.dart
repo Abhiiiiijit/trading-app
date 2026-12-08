@@ -30,9 +30,8 @@ class ChangeAmountText extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.fade,
       softWrap: false,
-      style: AppTextStyles.numeric(base).copyWith(
-        color: context.marketColors.forSign(amount.sign),
-      ),
+      style: AppTextStyles.numeric(base)
+          .copyWith(color: context.marketColors.forSign(amount.sign)),
     );
   }
 }
@@ -68,9 +67,8 @@ class ChangePercentText extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.fade,
       softWrap: false,
-      style: AppTextStyles.numeric(base).copyWith(
-        color: context.marketColors.forSign(percent.sign),
-      ),
+      style: AppTextStyles.numeric(base)
+          .copyWith(color: context.marketColors.forSign(percent.sign)),
     );
   }
 }
