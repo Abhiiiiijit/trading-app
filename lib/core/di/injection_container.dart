@@ -8,6 +8,14 @@ import '../../features/market/data/repositories/market_repository_impl.dart';
 import '../../features/market/domain/repositories/market_repository.dart';
 import '../../features/market/domain/usecases/market_usecases.dart';
 import '../../features/market/presentation/bloc/market_bloc.dart';
+import '../../features/market/domain/entities/stock.dart';
+import '../../features/order_ticket/presentation/cubit/order_ticket_cubit.dart';
+import '../../features/portfolio/data/datasources/portfolio_local_datasource.dart';
+import '../../features/portfolio/data/repositories/portfolio_repository_impl.dart';
+import '../../features/portfolio/domain/entities/order_side.dart';
+import '../../features/portfolio/domain/repositories/portfolio_repository.dart';
+import '../../features/portfolio/domain/usecases/portfolio_usecases.dart';
+import '../../features/portfolio/presentation/bloc/portfolio_bloc.dart';
 import '../../features/settings/presentation/cubit/debug_settings_cubit.dart';
 import '../../features/watchlist/data/datasources/watchlist_local_datasource.dart';
 import '../../features/watchlist/data/repositories/watchlist_repository_impl.dart';
@@ -49,6 +57,8 @@ Future<void> configureDependencies({
 
   _registerMarket(marketFeed ?? MockMarketFeedDataSource());
   _registerWatchlists();
+  _registerPortfolio();
+  _registerOrderTicket();
   _registerSettings();
 }
 
@@ -116,6 +126,51 @@ void _registerWatchlists() {
         reset: sl(),
       ),
     );
+}
+
+void _registerPortfolio() {
+  sl
+    ..registerSingleton<PortfolioRepository>(
+      PortfolioRepositoryImpl(local: PortfolioLocalDataSource(sl())),
+    )
+    ..registerLazySingleton(() => GetPortfolio(sl()))
+    ..registerLazySingleton(() => WatchPortfolio(sl()))
+    ..registerLazySingleton(() => WatchPortfolioFailures(sl()))
+    ..registerLazySingleton(() => const CheckOrder())
+    ..registerLazySingleton(() => const GetMaxOrderQuantity())
+    ..registerLazySingleton(
+      () => PlaceMarketOrder(
+        market: sl(),
+        portfolio: sl(),
+        clock: sl(),
+        ids: sl(),
+      ),
+    )
+    ..registerLazySingleton(() => ResetPortfolio(sl()))
+    ..registerFactory(
+      () => PortfolioBloc(
+        getPortfolio: sl(),
+        watchPortfolio: sl(),
+        watchFailures: sl(),
+        resetPortfolio: sl(),
+      ),
+    );
+}
+
+void _registerOrderTicket() {
+  sl.registerFactoryParam<OrderTicketCubit, Stock, OrderSide>(
+    (stock, side) => OrderTicketCubit(
+      stock: stock,
+      side: side,
+      getLatestQuote: sl(),
+      watchSymbolQuote: sl(),
+      getPortfolio: sl(),
+      watchPortfolio: sl(),
+      checkOrder: sl(),
+      getMaxQuantity: sl(),
+      placeOrder: sl(),
+    ),
+  );
 }
 
 void _registerSettings() {

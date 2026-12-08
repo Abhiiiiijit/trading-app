@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/market/presentation/pages/markets_page.dart';
+import '../features/portfolio/presentation/pages/orders_page.dart';
 import '../features/watchlist/presentation/pages/watchlist_page.dart';
 import 'navigation/home_tab_cubit.dart';
 
@@ -23,6 +24,7 @@ class HomeShell extends StatelessWidget {
         child: switch (tab) {
           HomeTab.markets => const MarketsPage(),
           HomeTab.watchlists => const WatchlistPage(),
+          HomeTab.orders => const OrdersPage(),
         },
       ),
       bottomNavigationBar: NavigationBar(
@@ -35,6 +37,11 @@ class HomeShell extends StatelessWidget {
             icon: Icon(Icons.bookmarks_outlined),
             selectedIcon: Icon(Icons.bookmarks),
             label: 'Watchlists',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.receipt_long_outlined),
+            selectedIcon: Icon(Icons.receipt_long),
+            label: 'Orders',
           ),
         ],
       ),

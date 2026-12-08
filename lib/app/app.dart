@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/di/injection_container.dart';
 import '../features/market/presentation/bloc/market_bloc.dart';
+import '../features/portfolio/presentation/bloc/portfolio_bloc.dart';
 import '../features/settings/presentation/cubit/debug_settings_cubit.dart';
 import '../features/watchlist/presentation/bloc/watchlist_bloc.dart';
 import 'home_shell.dart';
@@ -25,6 +26,10 @@ class TradingApp extends StatelessWidget {
           create: (_) => sl<DebugSettingsCubit>(),
         ),
         BlocProvider<WatchlistBloc>(create: (_) => sl<WatchlistBloc>()),
+        BlocProvider<PortfolioBloc>(
+          lazy: false,
+          create: (_) => sl<PortfolioBloc>(),
+        ),
         BlocProvider<HomeTabCubit>(create: (_) => HomeTabCubit()),
       ],
       child: BlocSelector<DebugSettingsCubit, DebugSettingsState, bool>(
