@@ -1,39 +1,10 @@
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_app/core/money/money.dart';
-import 'package:trading_app/features/market/data/datasources/market_feed_datasource.dart';
 import 'package:trading_app/features/market/data/datasources/stock_universe_local_datasource.dart';
-import 'package:trading_app/features/market/data/models/price_tick_model.dart';
 import 'package:trading_app/features/market/data/repositories/market_repository_impl.dart';
 import 'package:trading_app/features/market/domain/entities/quote.dart';
 
-/// Feed driven manually by the test.
-class ManualFeed implements MarketFeedDataSource {
-  final _controller = StreamController<PriceTickModel>.broadcast(sync: true);
-  Map<String, int>? started;
-  int _seq = 0;
-
-  void push(String symbol, int paise) => _controller.add(
-    PriceTickModel(symbol: symbol, pricePaise: paise, sequence: ++_seq),
-  );
-
-  @override
-  Stream<PriceTickModel> get ticks => _controller.stream;
-  @override
-  void start(Map<String, int> openingPricesPaise) =>
-      started = openingPricesPaise;
-  @override
-  double ticksPerSecondPerStock = 2;
-  @override
-  bool isPaused = false;
-  @override
-  void pause() => isPaused = true;
-  @override
-  void resume() => isPaused = false;
-  @override
-  Future<void> dispose() => _controller.close();
-}
+import '../../../helpers/manual_feed.dart';
 
 void main() {
   late ManualFeed feed;
