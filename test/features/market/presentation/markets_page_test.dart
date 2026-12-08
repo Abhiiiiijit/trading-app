@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_app/app/app.dart';
 import 'package:trading_app/core/di/injection_container.dart';
@@ -24,7 +25,7 @@ void main() {
     await tester.pumpWidget(const TradingApp());
     await tester.pump();
 
-    expect(find.text('Markets'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Markets'), findsOneWidget);
     expect(find.text('RELIANCE'), findsOneWidget);
     expect(find.text('2,945.35'), findsOneWidget);
 
