@@ -5,13 +5,12 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../market/domain/market_config.dart';
 import '../../../market/presentation/bloc/market_bloc.dart';
 import '../cubit/debug_settings_cubit.dart';
+import '../widgets/settings_widgets.dart';
 
-/// Debug controls: feed tick rate, pause, performance overlay and data resets.
-class DebugSettingsPage extends StatelessWidget {
-  const DebugSettingsPage({super.key, this.dataActions = const []});
-
-  /// Extra tiles for the "Data" section (reset portfolio, reset watchlists…).
-  final List<Widget> dataActions;
+/// Profile › Market feed: the simulator's tick rate, pause and the
+/// performance overlay.
+class MarketFeedPage extends StatelessWidget {
+  const MarketFeedPage({super.key});
 
   static const _presets = MarketConfig.tickRatePresets;
 
@@ -20,7 +19,7 @@ class DebugSettingsPage extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = context.marketColors;
     return Scaffold(
-      appBar: AppBar(title: const Text('Debug settings')),
+      appBar: AppBar(title: const Text('Market feed')),
       body: BlocBuilder<DebugSettingsCubit, DebugSettingsState>(
         builder: (context, state) {
           final cubit = context.read<DebugSettingsCubit>();
@@ -34,7 +33,12 @@ class DebugSettingsPage extends StatelessWidget {
           final overall = state.ticksPerSecondPerStock * stockCount;
           return ListView(
             children: [
-              _SectionHeader('Market feed'),
+              _StatusCard(
+                paused: state.isPaused,
+                measured: measured,
+                stockCount: stockCount,
+              ),
+              const SettingsSectionHeader('Simulator'),
               ListTile(
                 title: const Text('Ticks / sec per stock'),
                 trailing: Text(
@@ -75,10 +79,16 @@ class DebugSettingsPage extends StatelessWidget {
                 value: state.showPerformanceOverlay,
                 onChanged: cubit.setShowPerformanceOverlay,
               ),
-              if (dataActions.isNotEmpty) ...[
-                _SectionHeader('Data'),
-                ...dataActions,
-              ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+                child: Text(
+                  'Prices come from a local simulator: a random walk around '
+                  "each stock's previous close. No real market data is used.",
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ),
             ],
           );
         },
@@ -98,20 +108,58 @@ class DebugSettingsPage extends StatelessWidget {
       rate == rate.roundToDouble() ? rate.toInt().toString() : rate.toString();
 }
 
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader(this.text);
+class _StatusCard extends StatelessWidget {
+  const _StatusCard({
+    required this.paused,
+    required this.measured,
+    required this.stockCount,
+  });
 
-  final String text;
+  final bool paused;
+  final int measured;
+  final int stockCount;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-    child: Text(
-      text.toUpperCase(),
-      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-        color: Theme.of(context).colorScheme.primary,
-        letterSpacing: 0.8,
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.marketColors;
+    final color = paused ? colors.warning : colors.live;
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Icon(
+              paused ? Icons.pause_circle : Icons.sensors,
+              color: color,
+              size: 28,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    paused ? 'Feed paused' : 'Feed live',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    paused
+                        ? 'Prices are frozen until you resume'
+                        : '$stockCount stocks · $measured ticks in the last second',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

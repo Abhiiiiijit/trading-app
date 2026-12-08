@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../bloc/watchlist_bloc.dart';
 
-/// Debug settings action: restore the default watchlist.
+/// Profile › Data action: restore the default watchlist.
 class ResetWatchlistsTile extends StatelessWidget {
   const ResetWatchlistsTile({super.key});
 

@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/widgets/section_scaffold.dart';
+
 import '../../../../app/router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/widgets/empty_state.dart';
@@ -15,7 +17,7 @@ import '../widgets/watchlist_selector.dart';
 class WatchlistPage extends StatelessWidget {
   const WatchlistPage({super.key});
 
-  static const _dragHandleWidth = 32.0;
+  static const _dragHandleWidth = 28.0;
 
   @override
   Widget build(BuildContext context) {
@@ -31,13 +33,7 @@ class WatchlistPage extends StatelessWidget {
             previous.selectedId != current.selectedId,
         builder: (context, state) {
           final selected = state.selected;
-          return Scaffold(
-            appBar: AppBar(
-              title: const Text('Watchlists'),
-              actions: [
-                if (selected != null) _WatchlistMenu(watchlist: selected),
-              ],
-            ),
+          return SectionScaffold(
             floatingActionButton: selected == null || selected.isEmpty
                 ? null
                 : FloatingActionButton.extended(
@@ -53,8 +49,10 @@ class WatchlistPage extends StatelessWidget {
                   onSelected: (id) =>
                       context.read<WatchlistBloc>().add(WatchlistSelected(id)),
                   onCreate: () => _create(context),
+                  trailing: selected == null
+                      ? null
+                      : _WatchlistMenu(watchlist: selected),
                 ),
-                const Divider(),
                 Expanded(child: _body(context, selected)),
               ],
             ),
@@ -83,13 +81,7 @@ class WatchlistPage extends StatelessWidget {
         onAction: () => showStockPickerSheet(context, selected.id),
       );
     }
-    return Column(
-      children: [
-        const QuoteHeader(leadingWidth: _dragHandleWidth - 12),
-        const Divider(),
-        Expanded(child: _StockList(watchlist: selected)),
-      ],
-    );
+    return _StockList(watchlist: selected);
   }
 
   static Future<void> _create(BuildContext context) async {
@@ -176,7 +168,9 @@ class _StockList extends StatelessWidget {
     return ReorderableListView.builder(
       key: PageStorageKey('watchlist-${watchlist.id}'),
       buildDefaultDragHandles: false,
-      padding: const EdgeInsets.only(bottom: 96),
+      padding: EdgeInsets.only(
+        bottom: 88 + MediaQuery.paddingOf(context).bottom,
+      ),
       itemCount: watchlist.symbols.length,
       proxyDecorator: (child, _, _) =>
           Material(elevation: 6, color: colors.surfaceElevated, child: child),
@@ -214,6 +208,7 @@ class _StockList extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               LiveQuoteTile(
+                key: ValueKey('row-$symbol'),
                 symbol: symbol,
                 onTap: () => AppRouter.openOrderTicket(context, symbol),
                 leading: ReorderableDragStartListener(
@@ -229,7 +224,6 @@ class _StockList extends StatelessWidget {
                   ),
                 ),
               ),
-              const Divider(indent: 16),
             ],
           ),
         );

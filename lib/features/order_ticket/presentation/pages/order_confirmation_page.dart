@@ -99,8 +99,10 @@ class OrderConfirmationPage extends StatelessWidget {
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: () =>
-                          AppRouter.goToTab(context, HomeTab.holdings),
+                      onPressed: () => AppRouter.goToSection(
+                        context,
+                        StocksSection.holdings,
+                      ),
                       child: const Text('View holdings'),
                     ),
                   ),

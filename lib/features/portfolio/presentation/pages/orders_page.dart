@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/widgets/section_scaffold.dart';
+
 import '../../../../app/navigation/home_tab_cubit.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
@@ -9,6 +11,7 @@ import '../../../../core/money/money.dart';
 import '../../../../core/money/money_formatter.dart';
 import '../../../../core/widgets/change_text.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/stock_logo.dart';
 import '../../domain/entities/order.dart';
 import '../../domain/entities/portfolio.dart';
 import '../bloc/portfolio_bloc.dart';
@@ -23,28 +26,26 @@ class OrdersPage extends StatelessWidget {
     final portfolio = context.select<PortfolioBloc, Portfolio>(
       (bloc) => bloc.state.portfolio,
     );
-    return Scaffold(
-      appBar: AppBar(title: const Text('Orders')),
+    return SectionScaffold(
       body: Column(
         children: [
           _BalanceBar(balance: portfolio.balance),
-          const Divider(),
           Expanded(
             child: portfolio.orders.isEmpty
                 ? EmptyState(
                     icon: Icons.receipt_long_outlined,
                     title: 'No orders yet',
                     message:
-                        'Tap any stock in Markets or a watchlist to buy '
+                        'Tap any stock in Explore or a watchlist to buy '
                         'or sell.',
-                    actionLabel: 'Explore markets',
-                    onAction: () =>
-                        context.read<HomeTabCubit>().select(HomeTab.markets),
+                    actionLabel: 'Explore stocks',
+                    onAction: () => context.read<HomeTabCubit>().showSection(
+                      StocksSection.explore,
+                    ),
                   )
-                : ListView.separated(
+                : ListView.builder(
                     key: const PageStorageKey('orders-list'),
                     itemCount: portfolio.orders.length,
-                    separatorBuilder: (_, _) => const Divider(indent: 16),
                     itemBuilder: (context, index) =>
                         _OrderRow(order: portfolio.orders[index]),
                   ),
@@ -64,12 +65,12 @@ class _BalanceBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Row(
         children: [
           Expanded(
             child: Text(
-              'Available balance',
+              'Available cash',
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: context.marketColors.textSecondary,
@@ -105,35 +106,44 @@ class _OrderRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          OrderSideChip(order.side),
+          StockLogo(order.symbol),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  order.symbol,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
                 Row(
                   children: [
+                    OrderSideChip(order.side),
+                    const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        _time.format(order.placedAt),
+                        order.symbol,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: secondary,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                    if (order.realizedPnl case final pnl?) ...[
-                      Text('  ·  P&L ', style: secondary),
-                      ChangeAmountText(pnl, withSymbol: true, style: secondary),
-                    ],
                   ],
                 ),
+                const SizedBox(height: 2),
+                Text(
+                  _time.format(order.placedAt),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: secondary,
+                ),
+                if (order.realizedPnl case final pnl?)
+                  Row(
+                    children: [
+                      Text('Realised P&L ', style: secondary),
+                      ChangeAmountText(pnl, withSymbol: true, style: secondary),
+                    ],
+                  ),
               ],
             ),
           ),

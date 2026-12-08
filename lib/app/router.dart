@@ -10,21 +10,43 @@ import '../features/order_ticket/presentation/pages/order_ticket_page.dart';
 import '../features/portfolio/domain/entities/order.dart';
 import '../features/portfolio/domain/entities/order_side.dart';
 import '../features/portfolio/presentation/widgets/reset_portfolio_tile.dart';
-import '../features/settings/presentation/pages/debug_settings_page.dart';
+import '../features/market/presentation/cubit/recently_viewed_cubit.dart';
+import '../features/market/presentation/pages/search_page.dart';
+import '../features/settings/presentation/pages/about_page.dart';
+import '../features/settings/presentation/pages/appearance_page.dart';
+import '../features/settings/presentation/pages/data_page.dart';
+import '../features/settings/presentation/pages/edit_profile_page.dart';
+import '../features/settings/presentation/pages/market_feed_page.dart';
 import '../features/watchlist/presentation/widgets/reset_watchlists_tile.dart';
 import 'navigation/home_tab_cubit.dart';
 
 /// Typed navigation helpers. Screens never build routes themselves.
 abstract final class AppRouter {
-  static Future<void> openDebugSettings(BuildContext context) {
-    return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const DebugSettingsPage(
-          dataActions: [ResetPortfolioTile(), ResetWatchlistsTile()],
-        ),
-      ),
-    );
-  }
+  static Future<void> _push(BuildContext context, Widget page) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+
+  /// Searches stocks by symbol or name.
+  static Future<void> openSearch(BuildContext context) =>
+      _push(context, const SearchPage());
+
+  static Future<void> openEditProfile(BuildContext context) =>
+      _push(context, const EditProfilePage());
+
+  static Future<void> openAppearance(BuildContext context) =>
+      _push(context, const AppearancePage());
+
+  /// The market simulator's speed, pause and performance overlay.
+  static Future<void> openMarketFeed(BuildContext context) =>
+      _push(context, const MarketFeedPage());
+
+  /// Counts of saved data and the reset actions.
+  static Future<void> openData(BuildContext context) => _push(
+    context,
+    const DataPage(actions: [ResetPortfolioTile(), ResetWatchlistsTile()]),
+  );
+
+  static Future<void> openAbout(BuildContext context) =>
+      _push(context, const AboutPage());
 
   /// Opens the Buy/Sell ticket pre-filled with [symbol].
   static Future<void> openOrderTicket(
@@ -38,6 +60,7 @@ abstract final class AppRouter {
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(content: Text(failure.message)));
       case Success(value: final stock):
+        context.read<RecentlyViewedCubit>().viewed(symbol);
         await Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => BlocProvider(
@@ -58,9 +81,9 @@ abstract final class AppRouter {
     );
   }
 
-  /// Closes any pushed screens and switches to [tab].
-  static void goToTab(BuildContext context, HomeTab tab) {
-    context.read<HomeTabCubit>().select(tab);
+  /// Closes any pushed screens and shows [section] of the Stocks tab.
+  static void goToSection(BuildContext context, StocksSection section) {
+    context.read<HomeTabCubit>().showSection(section);
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 }

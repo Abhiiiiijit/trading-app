@@ -9,31 +9,42 @@ prices.
 
 | # | Feature | Status |
 |---|---------|--------|
-| 2 | **Live Prices**: market overview of 10 stocks with a green/red flash on every tick | ✅ Done |
-| 1 | **Watchlists**: several lists, picker, drag to reorder, swipe to remove, saved across restarts | ✅ Done |
+| 2 | **Live Prices**: Explore with all 10 stocks, a ticker strip and top movers, with a green/red flash on every tick | ✅ Done |
+| 1 | **Watchlists**: several lists, picker and search, drag to reorder, swipe to remove, saved across restarts | ✅ Done |
 | 3 | **Buy/Sell ticket**: market orders at the live price, validated against a ₹10,00,000 wallet, with an order history | ✅ Done |
 | 4 | **Holdings**: live P&L per position, totals, sorting, sell from a holding | ✅ Done |
+| + | **Profile**: edit profile, Light/Dark theme, glass effect, market feed controls, data resets, about | ✅ Done |
+
+## Look and feel
+
+- **Font:** [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), bundled (SIL OFL 1.1). Prices use its tabular figures.
+- **Themes:** Light is Material 3 *Baseline Purple*; Dark is *Midnight* (navy surfaces, blue accent). The app follows the device setting until you pick one in **Profile › Appearance**; the choice is saved.
+- **Glass:** bars, tabs and cards are frosted over soft colour glows. It can be turned off in Appearance for flat surfaces and less GPU work.
+- **Logos:** real company marks for nine stocks; LT, which has no freely licensed mark, shows a neutral emblem. Sources and trademark notes are in [`assets/logos/README.md`](assets/logos/README.md).
 
 ## Screenshots
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/markets.png" width="200" alt="Markets"><br><sub>Markets: live prices</sub></td>
+    <td align="center"><img src="docs/screenshots/explore.png" width="200" alt="Explore"><br><sub>Explore: recently viewed, top movers</sub></td>
+    <td align="center"><img src="docs/screenshots/explore-light.png" width="200" alt="Explore, light theme"><br><sub>Explore in the Light theme</sub></td>
     <td align="center"><img src="docs/screenshots/watchlist.png" width="200" alt="Watchlist"><br><sub>Watchlist: drag to reorder</sub></td>
+    <td align="center"><img src="docs/screenshots/search.png" width="200" alt="Search"><br><sub>Search: + adds to the watchlist</sub></td>
+  </tr>
+  <tr>
     <td align="center"><img src="docs/screenshots/ticket-buy.png" width="200" alt="Buy ticket"><br><sub>Buy ticket</sub></td>
     <td align="center"><img src="docs/screenshots/ticket-validation.png" width="200" alt="Insufficient funds"><br><sub>Live validation</sub></td>
-  </tr>
-  <tr>
     <td align="center"><img src="docs/screenshots/confirmation.png" width="200" alt="Order confirmation"><br><sub>Order confirmation</sub></td>
     <td align="center"><img src="docs/screenshots/holdings.png" width="200" alt="Holdings"><br><sub>Holdings: live P&amp;L</sub></td>
-    <td align="center"><img src="docs/screenshots/holdings-resort.png" width="200" alt="Re-sort chip"><br><sub>Holdings: Re-sort chip</sub></td>
-    <td align="center"><img src="docs/screenshots/ticket-sell.png" width="200" alt="Sell ticket"><br><sub>Sell from a holding</sub></td>
   </tr>
   <tr>
+    <td align="center"><img src="docs/screenshots/ticket-sell.png" width="200" alt="Sell ticket"><br><sub>Sell from a holding</sub></td>
     <td align="center"><img src="docs/screenshots/orders.png" width="200" alt="Orders"><br><sub>Order history</sub></td>
-    <td align="center"><img src="docs/screenshots/debug-settings.png" width="200" alt="Debug settings"><br><sub>Debug settings: 20 ticks/s</sub></td>
-    <td></td>
-    <td></td>
+    <td align="center"><img src="docs/screenshots/profile.png" width="200" alt="Profile"><br><sub>Profile</sub></td>
+    <td align="center"><img src="docs/screenshots/appearance-light.png" width="200" alt="Appearance"><br><sub>Appearance: theme and glass</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/market-feed.png" width="200" alt="Market feed"><br><sub>Market feed: 0.5 to 20 ticks/s</sub></td>
   </tr>
 </table>
 
@@ -58,13 +69,24 @@ flutter test
 See [`docs/UI_FLOWS.md`](docs/UI_FLOWS.md) for wireframes of every screen, the
 empty and error states, and sequence diagrams of the main flows.
 
-- **Markets:** the 10 stocks with LTP, change and change %. The LTP cell flashes green (up) or red (down) on each tick. The app bar shows measured ticks per second, and ⚙ opens Debug settings.
-- **Watchlists:** switch lists with the chips; **New**, **Rename** and **Delete** are in the ⋮ menu. **Add stocks** opens a picker with live prices. Drag ≡ to reorder; swipe a row left to remove it, with **Undo**. Tapping a row opens the Buy/Sell ticket.
-- **Buy/Sell ticket:** opened from any row on Markets or a watchlist, pre-filled with that stock. It shows the live LTP (flashing on each tick), a **BUY/SELL** toggle, and a quantity field with **−**, **+** and **MAX**. Below are the estimated order value, the available balance and how many shares you hold. The button spells out the order, e.g. **BUY 10 INFY @ MARKET**. Errors appear under the field: not enough funds, selling more than you hold, quantity of 0 or more than 1,00,000, decimals.
-- **Order confirmation:** fill price, order value, realised P&L (sells), balance after, order id and time. **View holdings** jumps to the Holdings tab.
-- **Holdings:** a summary card with current value, invested, total P&L and day's P&L (₹ and %), and available cash. Each row shows quantity, average price, the flashing LTP with the day's change, current value and P&L. **⇅** sorts by symbol, current value, invested, P&L, P&L % or day's change; tap the selected field again to flip the direction. The choice is remembered. Tapping a holding opens the ticket with **SELL** selected.
-- **Orders:** available balance and every executed order, newest first.
-- **Debug settings:** tick-rate presets from 0.5 to 20 ticks/s per stock, pause/resume the feed, Flutter's performance overlay, reset portfolio and reset watchlists.
+The app has two tabs in a floating bottom bar, **Stocks** and **Profile**.
+On Stocks, the header (title and search) and a live ticker strip scroll away;
+the section tabs **Explore · Watchlists · Holdings · Orders** stay pinned at
+the top. Lists scroll underneath the bottom bar.
+
+- **Explore:** *Recently viewed* (the last 5 tickets you opened, this session), *Top movers today* (the 4 biggest gainers or losers), a *Your portfolio* card that opens Holdings, and *All stocks* with logo, LTP, change and change %. The LTP flashes green (up) or red (down) on each tick. A banner shows when the feed is paused.
+- **Search** (🔍 in the header): matches symbol or company name, symbol matches first, with the match highlighted. **+** adds a stock to the selected watchlist; **✓** means it is already there. Recent tickets show as chips.
+- **Watchlists:** switch lists with the chips; **New** creates one, and **⋮** renames or deletes the selected list. **Add stocks** opens a picker with live prices. Drag ⋮⋮ to reorder; swipe a row left to remove it, with **Undo**. Tapping a row opens the Buy/Sell ticket.
+- **Buy/Sell ticket:** opened from any stock row, pre-filled with that stock. It shows the live LTP (flashing on each tick), a **BUY/SELL** toggle, and a quantity field with **−**, **+** and **MAX**. Below are the estimated order value, the available balance and how many shares you hold. The button spells out the order, e.g. **BUY 10 INFY @ MARKET**. Errors appear under the field: not enough funds, selling more than you hold, quantity of 0 or more than 1,00,000, decimals.
+- **Order confirmation:** fill price, order value, realised P&L (sells), balance after, order id and time. **View holdings** jumps to the Holdings section.
+- **Holdings:** a summary card with current value, invested, total P&L and day's P&L (₹ and %), and available cash. Each row shows the logo, quantity, average price, the flashing LTP with the day's change, current value and P&L. The sort button sorts by symbol, current value, invested, P&L, P&L % or day's change; tap the selected field again to flip the direction. The choice is remembered. Tapping a holding opens the ticket with **SELL** selected.
+- **Orders:** available cash and every executed order, newest first, with realised P&L on sells.
+- **Profile:** your name and avatar, account value (cash + holdings) with shortcuts to Holdings and Orders, and:
+  - **Edit profile:** display name, initials (derived from the name until you type your own) and avatar colour.
+  - **Appearance:** Light or Dark, *Match device theme*, and the *Glass effect* switch.
+  - **Market feed:** tick-rate presets from 0.5 to 20 ticks/s per stock, the measured rate, pause/resume, and Flutter's performance overlay.
+  - **Data:** counts of holdings, orders and watchlists; *Reset portfolio* and *Reset watchlists*, each behind a confirmation dialog.
+  - **About:** version, how the simulator and paper money work, credits and open-source licences.
 
 ## Architecture
 
@@ -84,17 +106,20 @@ Data (models / JSON, data sources, repository implementations)
 ```
 lib/
 ├── main.dart
-├── app/                  # app widget, home shell, router, theme
+├── app/                  # app widget, home shell + Stocks screen, router,
+│                         # theme, glass and floating bar widgets
 ├── core/                 # Money, Result/Failure, use-case contracts, DI,
-│                         # storage, flush scheduler, shared widgets
+│                         # storage, flush scheduler, shared widgets (StockLogo)
 └── features/
-    ├── market/           # mock feed, MarketRepository, MarketBloc, Markets page
+    ├── market/           # mock feed, MarketRepository, MarketBloc,
+    │                     # Explore, Search, ticker strip, recently viewed
     ├── watchlist/        # watchlists: domain, JSON persistence, WatchlistBloc, UI
     ├── portfolio/        # wallet, holdings, orders: execution, validation,
     │                     # persistence, PortfolioBloc, Orders page
     ├── order_ticket/     # Buy/Sell ticket and confirmation (presentation only)
     ├── holdings/         # valuation, totals, sorting, HoldingsBloc, Holdings page
-    └── settings/         # debug settings (tick rate, pause, overlay)
+    └── settings/         # saved appearance + profile, Profile tab and its
+                          # screens, market feed controls (tick rate, pause)
 ```
 
 Each feature folder contains `domain/`, `data/` and `presentation/`. The
@@ -111,7 +136,7 @@ arithmetic too, so what is shown is exactly what is stored (e.g. `₹1,23,456.75
 ### Mock market feed
 `MockMarketFeedDataSource` simulates an exchange:
 - **Price model:** a random walk that drifts back towards each stock's opening price. Moves are snapped to the ₹0.05 tick size and capped at ±20%.
-- **Rate:** `ticksPerSecondPerStock`, default `MarketConfig.defaultTicksPerSecondPerStock = 2`. It can be changed at runtime in Debug settings.
+- **Rate:** `ticksPerSecondPerStock`, default `MarketConfig.defaultTicksPerSecondPerStock = 2`. It can be changed at runtime in Profile › Market feed.
 - **Timing:** one periodic timer emits as many ticks as the elapsed time calls for, each to a random stock, so arrivals are bursty like a real market. Elapsed time comes from `timer.tick`, so a busy event loop doesn't slow the feed down.
 
 `MarketRepository` keeps the latest quote per symbol. Every screen reads prices from it,
@@ -123,7 +148,9 @@ repository holds when you press the button.
 - Each row uses `BlocSelector` on **its own symbol**, inside a `RepaintBoundary`. A tick for RELIANCE rebuilds only the RELIANCE row.
 - The flash animates only a background tint; the price text isn't rebuilt by the animation. Numbers use tabular figures so digits don't shift.
 - Rows are keyed and bound **by symbol, not by list index**. After a drag, every row keeps showing its own stock's price. The same stock in two watchlists reads the same quote.
-- Only the visible tab is built, so hidden tabs cost nothing. A tab you come back to reads the current prices straight away.
+- Only the visible tab and section are built, so hidden ones cost nothing. A section you come back to reads the current prices straight away.
+- Top movers select only the *ranking* (a string of symbols), so a tick rebuilds the grid only when the order changes; each card binds its own quote.
+- The glass blur is applied only to bars, tabs and cards, never to whole lists, and can be switched off.
 
 ### Orders execute atomically and exactly
 - `Portfolio.execute` is pure domain code. A buy adds `price × qty` to the holding's invested amount; a sell removes cost **in proportion to the shares sold**, so the average price of what's left is unchanged and realised P&L is exact. A holding sold down to 0 is removed.
@@ -138,12 +165,13 @@ repository holds when you press the button.
 - Re-sorting on every tick would make rows jump under your finger. The shown order is a snapshot, updated when you change the sort or buy/sell. When live prices would order the rows differently, a **Re-sort** chip appears.
 - A holding without a price counts at cost in the totals and is flagged, rather than silently dropped or shown as a loss.
 - Day's P&L is measured against previous close for the whole position.
-- The bloc exists only while the Holdings tab is visible, so a hidden tab costs nothing.
+- The bloc exists only while a screen that needs it is visible (Holdings, the Explore portfolio card, Profile's account value), so a hidden one costs nothing.
 
 ### Persistence
 - The portfolio (balance, holdings, last 500 orders) is saved as one versioned JSON document, so the wallet and holdings can never disagree after a restart.
 - The holdings sort choice is saved too; an unreadable value falls back to the default.
 - Watchlists are saved as versioned JSON through `shared_preferences`.
+- Appearance (theme, glass) and the profile are saved the same way; bad values fall back to the defaults.
 - Repositories keep an in-memory copy that updates **synchronously**, so drag and swipe never flicker. Writes are queued and run in order.
 - First launch creates "My Watchlist". If saved data is corrupt, the app falls back to defaults and shows a message. Unknown or duplicate symbols are dropped when loading.
 
@@ -158,7 +186,11 @@ repository holds when you press the button.
 - `OrderTicketCubit`: re-validation on ticks, MAX, side switch, submit success and failure.
 - Holdings: valuation, totals equal the rows added up, unpriced rows, every sort field and direction, tie-breaks, the saved sort.
 - `HoldingsBloc`: ticks for unheld stocks cause no work; a burst of 200 ticks gives one update; rows stay put on ticks and Re-sort reorders; buying adds a row in sorted position; selling everything removes it.
+- Preferences: saved theme and glass, profile validation, initials derived from the name.
 - Widget tests:
+  - Profile and back keeps the Stocks section; edit profile; Appearance switches theme and glass;
+  - top movers follow ticks; opening a ticket adds it to Recently viewed;
+  - search by symbol or name, and **+** adds to the watchlist;
   - after a reorder, each row shows its own stock's ticks;
   - swipe to remove, then Undo;
   - create a list, see the empty state, add stocks with the picker;
