@@ -1,66 +1,119 @@
 # UI & Flows
 
-Dark theme by default (light theme follows the system setting). Green/red only ever mean
-price direction or Buy/Sell, and every change also carries ▲/▼ and a +/- sign.
+Font: Plus Jakarta Sans. Light theme: Material 3 Baseline Purple; Dark theme:
+Midnight. The app follows the device until a theme is picked in Profile ›
+Appearance. Green/red only ever mean price direction or Buy/Sell, and every
+change also carries ▲/▼ and a +/- sign.
 
 ## 1. Navigation map
 
 ```mermaid
 flowchart LR
-    subgraph Shell["Home shell · bottom navigation"]
-        M[Markets]
+    subgraph Shell["Floating bottom bar"]
+        S[Stocks]
+        PR[Profile]
+    end
+    subgraph Sections["Stocks · sticky section tabs"]
+        E[Explore]
         W[Watchlists]
         H[Holdings]
         O[Orders]
     end
-    M -- tap row --> T[Buy/Sell ticket]
+    S --> Sections
+    S -- "🔍" --> SR[Search]
+    E -- "tap row / mover / recent" --> T[Buy/Sell ticket]
+    S -- "tap ticker" --> T
+    SR -- tap result --> T
+    SR -- "+" --> W
     W -- tap row --> T
     H -- tap row --> T
     W -- "+ Add stocks" --> P[Stock picker sheet]
-    W -- "⋮ Rename / Delete / + New" --> D[Name dialog / Confirm dialog]
+    W -- "⋮ Rename / Delete, + New" --> D[Name dialog / Confirm dialog]
     T -- submit OK --> C[Order confirmation]
     C -- View holdings --> H
     C -- Done --> Back[(Screen that opened the ticket)]
-    M -- "⚙" --> S[Debug settings]
+    E -- "Your portfolio" --> H
+    PR --> EP[Edit profile]
+    PR --> AP[Appearance]
+    PR --> MF[Market feed]
+    PR --> DA[Data] --> RD[Reset dialogs]
+    PR --> AB[About]
+    PR -- "3 holdings / 5 orders" --> Sections
 ```
 
-All four tabs read prices from the same `MarketBloc`, which never stops while the app runs.
-A tab you come back to always shows current prices.
+Every screen reads prices from the same `MarketBloc`, which never stops while
+the app runs. A section you come back to always shows current prices.
 
 ## 2. Screens
 
-### 2.1 Markets (Feature 2)
+### 2.0 Stocks shell
 
 ```
 ┌──────────────────────────────────────────┐
-│ Markets               ● LIVE · 21 t/s  ⚙ │  App bar: live dot (grey = paused), measured ticks/sec
+│ [↗] Stocks                            🔍 │  Header: scrolls away
+│ ┌RELIANCE───────┐┌TCS──────────┐┌INFY…  │  Ticker strip: every stock, live, tap → ticket
+│ │2,945.35 ▲+0.42%││3,812.05 ▼-0.21%│     │  (scrolls away with the header)
 ├──────────────────────────────────────────┤
-│ SYMBOL            LTP      CHG     CHG%  │  Sticky column header (secondary text, 12sp)
-├──────────────────────────────────────────┤
-│ RELIANCE     2,945.35   +12.40  ▲+0.42% │  LTP cell flashes green (up) / red (down) for 350 ms
-│ Reliance Industries                      │  Company name: 12sp secondary
-│ TCS          3,812.05    -8.15  ▼-0.21% │
-│ Tata Consultancy Services                │
-│ … 10 rows, 56 dp each, divider between   │
+│ Explore  Watchlists  Holdings  Orders    │  Section tabs: pinned, frosted, underline on
+├──────────────────────────────────────────┤  the selected one
+│ … selected section …                     │
+│                                          │
+│   ╭──────────────────────────────────╮   │  Floating bottom bar (frosted, rounded):
+│   │   [▮▮] Stocks        👤 Profile   │   │  content scrolls underneath it
+│   ╰──────────────────────────────────╯   │
 └──────────────────────────────────────────┘
 ```
-- Each row listens only to its own symbol, so the other rows don't rebuild when one ticks.
-- Tapping a row opens the ticket for that stock.
-- States: loading (before the first price) shows a skeleton; live; paused shows a "Feed paused" banner.
+- Only the selected section is built.
+- **Glass on** (default): radial colour glows behind the screen; bars, tabs and cards blur what is behind them. **Glass off**: plain opaque surfaces, no blur.
+
+### 2.1 Explore (Feature 2)
+
+```
+┌──────────────────────────────────────────┐
+│ Recently viewed                          │  Hidden until a ticket has been opened
+│ [logo] [logo] [logo]                     │  Last 5, newest first, with change %
+│  INFY   ITC  HDFCBANK                    │
+│ Top movers today      (✓Gainers)(Losers) │
+│ ┌──────────────────┐┌──────────────────┐ │  2×2 cards: logo, name, price, ▲/▼ %
+│ │ [A] Axis Bank    ││ [H] HDFC Bank    │ │  "No stock is up on the day yet." when empty
+│ │ ₹1,174.05 ▲+0.90%││ ₹1,650.55 ▲+0.51%│ │
+│ └──────────────────┘└──────────────────┘ │
+│ ┌ Your portfolio ───────────────────── › │  Holdings value + total P&L; tap → Holdings
+│ │ ₹91,681.00  +₹2.00 ▲ 0.00% total P&L   │  "No holdings yet" before the first buy
+│ All stocks                               │
+│ [logo] RELIANCE               2,945.35   │  LTP flashes green (up) / red (down)
+│        Reliance Industries +12.40 ▲+0.42%│
+│ … 10 rows                                │
+└──────────────────────────────────────────┘
+```
+- Each row and card listens only to its own symbol, so the others don't rebuild when one ticks.
+- Paused feed: a "Market feed paused [Resume]" banner at the top.
+
+### 2.1b Search
+
+```
+┌──────────────────────────────────────────┐
+│ ←  ( 🔍 ba                          ✕ )  │  Autofocused pill field
+│ 4 RESULTS                                │  "RECENT" chips + all stocks when empty
+│ [logo] HDFC**BA**NK          1,658.15  ✓ │  Match highlighted; ✓ = already in the list
+│ [logo] SBIN                    810.10  ⊕ │  ⊕ adds to the selected watchlist
+│        State **Ba**nk of India           │
+└──────────────────────────────────────────┘
+```
+Matches symbol or company name; symbol-prefix matches first. "No stock matches …" when nothing does.
 
 ### 2.2 Watchlists (Feature 1)
 
 ```
 ┌──────────────────────────────────────────┐
-│ Watchlists                             ⋮ │  ⋮ → Rename · Delete (acts on the selected list)
+│ (✓My Watchlist) ( Banks ) [+ New]      ⋮ │  Chips (scroll); ⋮ → Rename · Delete the selected list
 ├──────────────────────────────────────────┤
-│ (My Watchlist) ( Banks ) ( IT )  [+ New] │  Horizontally scrolling chips, selected = filled
-├──────────────────────────────────────────┤
-│ ≡ HDFCBANK    1,642.10   +5.20  ▲+0.32% │  ≡ drag handle → reorder
-│ ≡ SBIN          812.45   -2.10  ▼-0.26% │  swipe left → remove (SnackBar with UNDO)
-│ ≡ ICICIBANK   1,248.90   +0.95  ▲+0.08% │  tap → ticket
+│ ⋮⋮ [logo] HDFCBANK          1,642.10     │  ⋮⋮ drag handle → reorder
+│           HDFC Bank      +5.20 ▲+0.32%   │
+│ ⋮⋮ [logo] SBIN                812.45     │  swipe left → remove (SnackBar with UNDO)
+│ ⋮⋮ [logo] ICICIBANK         1,248.90     │  tap → ticket
 │                                          │
-│                         [ + Add stocks ] │  Extended FAB
+│                         [ + Add stocks ] │  Extended FAB, above the floating bar
 └──────────────────────────────────────────┘
 ```
 Empty states:
@@ -86,8 +139,8 @@ Save stays disabled while the name is invalid.
 
 ```
 ┌──────────────────────────────────────────┐
-│ ← RELIANCE                                │
-│   Reliance Industries                     │
+│ ← [logo] RELIANCE                         │
+│          Reliance Industries              │
 ├──────────────────────────────────────────┤
 │           ₹2,945.35                       │  Live LTP, 28sp, flashes on every tick
 │        ▲ +12.40 (+0.42%)                  │
@@ -147,8 +200,6 @@ Validation messages:
 
 ```
 ┌──────────────────────────────────────────┐
-│ Holdings                              ⇅  │  ⇅ opens the sort sheet
-├──────────────────────────────────────────┤
 │ ┌──────────────────────────────────────┐ │
 │ │ Current value          Total P&L     │ │  Summary card (elevated surface)
 │ │ ₹58,105.00              +₹105.00     │ │  green/red, with ▲/▼ %
@@ -158,12 +209,13 @@ Validation messages:
 │ │ ──────────────────────────────────── │ │
 │ │ Available cash        ₹9,42,000.00   │ │
 │ └──────────────────────────────────────┘ │
-│ 2 holdings · P&L, highest first [⟳Re-sort]│  chip only when prices moved rows out of order
-│ INFY                           +₹105.00  │  Line 1: symbol · P&L ₹
+│ 2 holdings · P&L ↓      [⟳Re-sort]   ⇅  │  chip only when prices moved rows out of order;
+│                                          │  ⇅ opens the sort sheet
+│ [logo] INFY                    +₹105.00  │  Line 1: symbol · P&L ₹
 │ 10 sh · Avg 1,500.00           ▲ +0.70%  │  Line 2: qty · avg price · P&L %
 │ LTP 1,510.50 ▼ -1.45%   Value ₹15,105.00 │  Line 3: LTP (flash) · day % · current value
 │──────────────────────────────────────────│
-│ ITC                              ₹0.00   │
+│ [logo] ITC                       ₹0.00   │
 │ 100 sh · Avg 430.00               0.00%  │
 │ LTP 430.00 ▲ +0.58%     Value ₹43,000.00 │
 └──────────────────────────────────────────┘
@@ -171,34 +223,68 @@ Validation messages:
 - Sort sheet: Symbol, Current value, Invested, P&L, P&L %, Day's change %. Tapping the selected field flips the direction. The choice is saved.
 - Rows update their LTP, value and P&L on every tick, and the totals with them. Rows **don't move** on ticks; when live prices would reorder them, a **Re-sort** chip appears. Buying or selling re-sorts at once.
 - Tapping a holding opens the ticket with **SELL** selected.
-- Empty state: icon, "No holdings yet", and an [Explore markets] button that switches to the Markets tab.
+- Empty state: icon, "No holdings yet", and an [Explore stocks] button that switches to Explore.
 
 ### 2.6 Orders
 
 ```
 ┌──────────────────────────────────────────┐
-│ Orders                                    │
-│ [BUY]  RELIANCE   10 @ 2,945.35  ₹29,453.50│  Newest first; BUY chip green, SELL chip red
-│        08 Dec 14:32:05                    │
-│ [SELL] TCS         5 @ 3,812.05  ₹19,060.25│
+│ Available cash              ₹9,08,321.00 │
+│ [logo] [BUY] HDFCBANK      20 @ 1,648.85 │  Newest first; BUY chip green, SELL chip red
+│        08 Dec, 18:41:55       ₹32,977.00 │
+│ [logo] [SELL] TCS           5 @ 3,812.05 │
+│        08 Dec, 18:43:10       ₹19,060.25 │
+│        Realised P&L +₹120.50             │  Sells only, on its own line
 └──────────────────────────────────────────┘
 ```
-Empty state: "No orders yet".
+Empty state: "No orders yet" and [Explore stocks].
 
-### 2.7 Debug settings
+### 2.7 Profile
 
 ```
-┌ ← Debug settings ────────────────────────┐
-│ Market feed                               │
+┌──────────────────────────────────────────┐
+│ Profile                                   │  No back arrow: it is a tab
+│ (DT) Demo Trader                        › │  → Edit profile
+│      Paper trading account · Edit profile │
+│ ┌ Account value ───────────────────────┐ │  Cash + holdings at live prices
+│ │ ₹10,00,370.50                         │ │
+│ │ Cash ₹9,08,321.00 · Holdings ₹92,049.50│ │
+│ │ [ 3 holdings ]      [ 3 orders ]      │ │  → that Stocks section
+│ └───────────────────────────────────────┘ │
+│ SETTINGS                                  │
+│ [🎨] Appearance   Light or Dark, font…  › │
+│ [📡] Market feed  Simulator speed…      › │
+│ [🗄] Data         Reset portfolio or…   › │
+│ [ⓘ] About        Version, how it works › │
+└──────────────────────────────────────────┘
+```
+
+**Edit profile:** avatar preview; *Display name* (required, max 30); *Initials*
+(max 2, follow the name until edited); *Account type* (locked: Paper trading);
+five avatar colours; [Cancel] [Save]. An invalid name shows its error under the field.
+
+**Appearance:** Light and Dark preview cards (radio); *Match device theme*
+switch; *Glass effect* switch; Text: font name and a tabular-numbers sample.
+
+**Market feed:**
+```
+┌ ← Market feed ───────────────────────────┐
+│ (•) Feed live                             │  Status card: "Feed paused" when paused
+│     10 stocks · 20 ticks in the last second│
+│ SIMULATOR                                 │
 │ Ticks / sec per stock   [====●=====]  5   │  Presets: 0.5 · 1 · 2 · 5 · 10 · 20
 │ ≈ 50 ticks/sec overall · measured 49      │
 │ Pause feed                         [  ○ ] │
 │ Performance overlay                [  ○ ] │  Flutter raster/UI graphs
-│ Data                                      │
-│ Reset portfolio (₹10,00,000, no orders) → │  Confirmation dialogs
-│ Reset watchlists to default             → │
 └───────────────────────────────────────────┘
 ```
+
+**Data:** counts of holdings, orders and watchlists; *Reset portfolio*
+(₹10,00,000, no holdings or orders) and *Reset watchlists to default*, each
+behind a confirmation dialog.
+
+**About:** app icon, version, how it works (simulated prices, paper money,
+saved on device), credits (logos, font) and the open-source licences page.
 
 ## 3. Flows
 
@@ -228,7 +314,7 @@ flowchart LR
     F[MockMarketFeedDataSource<br/>random walk in paise, N ticks/s] --> R[MarketRepositoryImpl<br/>latest Quote cache]
     R -- Stream&lt;Quote&gt; --> MB[MarketBloc<br/>keeps only the latest tick per symbol]
     MB -- "flush once per frame" --> S[(MarketState)]
-    S --> Q1[Markets row · BlocSelector symbol]
+    S --> Q1[Explore row · ticker · mover card · BlocSelector symbol]
     S --> Q2[Watchlist row · BlocSelector symbol]
     S --> Q3[Holding row + Summary]
     R -- WatchSymbolQuote --> TK[OrderTicketCubit]
@@ -238,7 +324,7 @@ flowchart LR
 ### 3.3 Watchlist management
 ```mermaid
 flowchart TD
-    A[Watchlists tab] --> B{Any watchlists?}
+    A[Watchlists section] --> B{Any watchlists?}
     B -- No --> E1[Empty state] -- Create --> N[Name dialog]
     B -- Yes --> L[Selected list]
     L -- "+ New" --> N
@@ -260,7 +346,7 @@ sequenceDiagram
     participant Place as PlaceMarketOrder
     participant MR as MarketRepository
     participant PR as PortfolioRepository
-    User->>Page: tap row (Markets/Watchlist/Holdings)
+    User->>Page: tap row (Explore/Search/Watchlist/Holdings)
     Page->>Cubit: create(symbol)
     loop every tick / keystroke / side change
         Cubit->>Cubit: ValidateOrder(side, qty, live quote, portfolio)
@@ -296,6 +382,19 @@ flowchart LR
 ```
 
 ### 3.6 Changing the tick rate
-Open ⚙ and move the slider. `DebugSettingsCubit` calls `SetTickRate`, and the feed changes its emission rate
-straight away. The UI still updates at most once per frame, so 200 ticks/sec doesn't freeze anything. The
-app bar shows the measured rate.
+Open Profile › Market feed and move the slider. `DebugSettingsCubit` calls
+`SetTickRate`, and the feed changes its emission rate straight away. The UI
+still updates at most once per frame, so 200 ticks/sec doesn't freeze
+anything. The status card shows the measured rate.
+
+### 3.7 Theme and glass
+```mermaid
+flowchart LR
+    A[Appearance] -- "Light / Dark card" --> P[PreferencesCubit.setTheme]
+    A -- "Match device theme" --> P
+    A -- "Glass effect" --> G[PreferencesCubit.setGlass]
+    P --> S[(SaveAppearance → shared_preferences)]
+    G --> S
+    P --> M[MaterialApp themeMode]
+    G --> GL[Glass / GlassBackground widgets: blur or flat]
+```
