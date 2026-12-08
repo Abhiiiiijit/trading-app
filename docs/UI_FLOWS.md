@@ -147,23 +147,31 @@ Validation messages:
 
 ```
 ┌──────────────────────────────────────────┐
-│ Holdings                    Sort: P&L ▾  │  Menu: P&L high→low (default) · P&L low→high ·
-├──────────────────────────────────────────┤        Symbol A–Z · Current value high→low
+│ Holdings                              ⇅  │  ⇅ opens the sort sheet
+├──────────────────────────────────────────┤
 │ ┌──────────────────────────────────────┐ │
-│ │ Current value        ₹4,61,875.40    │ │  Summary card (elevated surface)
-│ │ Invested ₹4,52,300.00                │ │
-│ │ Total P&L   +₹9,575.40  ▲ +2.12%     │ │  22sp bold, green/red
-│ │ Available balance ₹5,38,124.60       │ │
+│ │ Current value          Total P&L     │ │  Summary card (elevated surface)
+│ │ ₹58,105.00              +₹105.00     │ │  green/red, with ▲/▼ %
+│ │                         ▲ +0.18%     │ │
+│ │ Invested               Day's P&L     │ │
+│ │ ₹58,000.00           +₹1,270.50      │ │
+│ │ ──────────────────────────────────── │ │
+│ │ Available cash        ₹9,42,000.00   │ │
 │ └──────────────────────────────────────┘ │
-│ TCS                     +₹320.50  +0.85% │  Line 1: symbol · P&L ₹ · P&L %
-│ 10 × avg 3,780.00   LTP 3,812.05  ₹38,120│  Line 2: qty × avg · LTP (flash) · current value
+│ 2 holdings · P&L, highest first [⟳Re-sort]│  chip only when prices moved rows out of order
+│ INFY                           +₹105.00  │  Line 1: symbol · P&L ₹
+│ 10 sh · Avg 1,500.00           ▲ +0.70%  │  Line 2: qty · avg price · P&L %
+│ LTP 1,510.50 ▼ -1.45%   Value ₹15,105.00 │  Line 3: LTP (flash) · day % · current value
 │──────────────────────────────────────────│
-│ INFY                    -₹187.50  -0.49% │
-│ 25 × avg 1,540.20   LTP 1,532.70  ₹38,317│
+│ ITC                              ₹0.00   │
+│ 100 sh · Avg 430.00               0.00%  │
+│ LTP 430.00 ▲ +0.58%     Value ₹43,000.00 │
 └──────────────────────────────────────────┘
 ```
-- Empty state: icon, "No holdings yet", "Buy a stock to start your portfolio", and an [Explore markets] button that switches to the Markets tab.
-- Rows update their LTP, value and P&L on every tick. The list is re-sorted at most every 250 ms, and only when the order actually changes.
+- Sort sheet: Symbol, Current value, Invested, P&L, P&L %, Day's change %. Tapping the selected field flips the direction. The choice is saved.
+- Rows update their LTP, value and P&L on every tick, and the totals with them. Rows **don't move** on ticks; when live prices would reorder them, a **Re-sort** chip appears. Buying or selling re-sorts at once.
+- Tapping a holding opens the ticket with **SELL** selected.
+- Empty state: icon, "No holdings yet", and an [Explore markets] button that switches to the Markets tab.
 
 ### 2.6 Orders
 
@@ -276,11 +284,15 @@ sequenceDiagram
 ### 3.5 Holdings live update and sort
 ```mermaid
 flowchart LR
-    T[Tick] --> MB[MarketBloc flush] --> Row[HoldingRow: LTP, value, P&L recomputed]
-    MB --> Sum[Summary = sum of the same snapshot]
-    T --> HC[HoldingsCubit, throttled 250 ms] --> SO{Sort order changed?}
-    SO -- yes --> RL[Emit new order → list reorders]
-    SO -- no --> X[Nothing rebuilt]
+    T[Tick] --> H{Symbol held?}
+    H -- no --> X[Dropped, no work]
+    H -- yes --> B[HoldingsBloc buffer] --> F[Once per frame: BuildHoldingsView]
+    F --> Row[Only the moved row rebuilds]
+    F --> Sum[Summary = sum of the same rows]
+    F --> S{Live order differs from shown order?}
+    S -- yes --> C[Show Re-sort chip]
+    S -- no --> N[Nothing else]
+    C -- tap --> R[Apply new order]
 ```
 
 ### 3.6 Changing the tick rate

@@ -1,6 +1,11 @@
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/holdings/data/datasources/holdings_preferences_local_datasource.dart';
+import '../../features/holdings/data/repositories/holdings_preferences_repository_impl.dart';
+import '../../features/holdings/domain/repositories/holdings_preferences_repository.dart';
+import '../../features/holdings/domain/usecases/holdings_usecases.dart';
+import '../../features/holdings/presentation/bloc/holdings_bloc.dart';
 import '../../features/market/data/datasources/market_feed_datasource.dart';
 import '../../features/market/data/datasources/mock_market_feed_datasource.dart';
 import '../../features/market/data/datasources/stock_universe_local_datasource.dart';
@@ -59,6 +64,7 @@ Future<void> configureDependencies({
   _registerWatchlists();
   _registerPortfolio();
   _registerOrderTicket();
+  _registerHoldings();
   _registerSettings();
 }
 
@@ -171,6 +177,30 @@ void _registerOrderTicket() {
       placeOrder: sl(),
     ),
   );
+}
+
+void _registerHoldings() {
+  sl
+    ..registerSingleton<HoldingsPreferencesRepository>(
+      HoldingsPreferencesRepositoryImpl(
+        local: HoldingsPreferencesLocalDataSource(sl()),
+      ),
+    )
+    ..registerLazySingleton(() => const BuildHoldingsView())
+    ..registerLazySingleton(() => GetHoldingsSort(sl()))
+    ..registerLazySingleton(() => SaveHoldingsSort(sl()))
+    ..registerFactory(
+      () => HoldingsBloc(
+        getPortfolio: sl(),
+        watchPortfolio: sl(),
+        getLatestQuotes: sl(),
+        watchQuotes: sl(),
+        getSort: sl(),
+        buildView: sl(),
+        saveSort: sl(),
+        flushScheduler: sl(),
+      ),
+    );
 }
 
 void _registerSettings() {

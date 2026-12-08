@@ -100,8 +100,8 @@ class OrderConfirmationPage extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () =>
-                          AppRouter.goToTab(context, HomeTab.orders),
-                      child: const Text('View orders'),
+                          AppRouter.goToTab(context, HomeTab.holdings),
+                      child: const Text('View holdings'),
                     ),
                   ),
                   const SizedBox(width: 12),
