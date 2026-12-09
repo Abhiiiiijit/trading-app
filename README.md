@@ -1,6 +1,8 @@
-# Trading App
+# Candle
 
-A Flutter trading app with a mock market-data feed: live prices, watchlists,
+<img src="assets/brand/icon.png" width="72" alt="Candle app icon: three candlesticks on a midnight tile">
+
+**Candle** is a Flutter paper-trading app with a mock market-data feed: live prices, watchlists,
 a Buy/Sell ticket and a holdings view with live P&L. There is no real backend:
 a simulated exchange feed runs inside the app and is the single source of all
 prices.
@@ -17,6 +19,7 @@ prices.
 
 ## Look and feel
 
+- **Brand:** the app is called **Candle**. Its mark is three candlesticks (red, green, purple) on a midnight tile. The same art is the launcher icon on Android (adaptive) and iOS, the web favicon, the splash screen (light #FEF7FF, dark #0B0F16) and the mark in the app header and About screen. Sources and how to regenerate them: [`assets/brand/README.md`](assets/brand/README.md).
 - **Font:** [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), bundled (SIL OFL 1.1). Prices use its tabular figures.
 - **Themes:** Light is Material 3 *Baseline Purple*; Dark is *Midnight* (navy surfaces, blue accent). The app follows the device setting until you pick one in **Profile › Appearance**; the choice is saved.
 - **Glass:** bars, tabs and cards are frosted over soft colour glows. It can be turned off in Appearance for flat surfaces and less GPU work.
