@@ -70,6 +70,11 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
+Or, without pushing a tag: open **Actions › Release APK › Run workflow**, pick
+`main` and enter a version such as `v1.0.1`. The workflow creates that tag and
+release itself. Left empty, the run only builds the APK as a downloadable
+artifact.
+
 Every pull request also runs format, analyze and tests (`.github/workflows/ci.yml`).
 
 ## Run it

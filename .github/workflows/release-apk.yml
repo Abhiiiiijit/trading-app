@@ -1,14 +1,20 @@
 # Builds the Android APK and attaches it to a GitHub release.
 #
 # Runs when a version tag is pushed (git tag v1.0.0 && git push origin v1.0.0),
-# or by hand from the Actions tab, which builds the APK as a downloadable
-# artifact without creating a release.
+# or by hand from the Actions tab. By hand, enter a version such as v1.0.0 to
+# create that tag and release from the chosen branch; leave it empty to only
+# build the APK as a downloadable artifact.
 name: Release APK
 
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release tag to create, e.g. v1.0.0 (empty: build only)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -21,7 +27,16 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # The tag to release: the pushed tag, or the version typed in by hand.
+      RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.version }}
     steps:
+      - name: Check the version
+        if: env.RELEASE_TAG != ''
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]] \
+            || { echo "::error::Version must look like v1.2.3, got '$RELEASE_TAG'"; exit 1; }
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
@@ -50,7 +65,8 @@ jobs:
       - name: Name the APK
         id: apk
         run: |
-          name="candle-${GITHUB_REF_NAME//\//-}.apk"
+          label="${RELEASE_TAG:-${GITHUB_REF_NAME//\//-}-${GITHUB_SHA::7}}"
+          name="candle-${label}.apk"
           cp build/app/outputs/flutter-apk/app-release.apk "$name"
           sha256sum "$name" > "$name.sha256"
           echo "name=$name" >> "$GITHUB_OUTPUT"
@@ -64,17 +80,18 @@ jobs:
             ${{ steps.apk.outputs.name }}.sha256
 
       - name: Create or update the GitHub release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: env.RELEASE_TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          notes="Candle ${GITHUB_REF_NAME}: Android APK for reviewers.
+          notes="Candle ${RELEASE_TAG}: Android APK for reviewers.
 
           Install: download ${{ steps.apk.outputs.name }} on an Android phone, open it and allow installing from this source.
           The APK is signed with a debug key, so it can't be published to the Play Store and won't update over a store build."
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "${{ steps.apk.outputs.name }}" "${{ steps.apk.outputs.name }}.sha256" --clobber
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "${{ steps.apk.outputs.name }}" "${{ steps.apk.outputs.name }}.sha256" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" "${{ steps.apk.outputs.name }}" "${{ steps.apk.outputs.name }}.sha256" \
-              --title "Candle $GITHUB_REF_NAME" --notes "$notes"
+            # Creates the tag at the built commit if it doesn't exist yet.
+            gh release create "$RELEASE_TAG" "${{ steps.apk.outputs.name }}" "${{ steps.apk.outputs.name }}.sha256" \
+              --target "$GITHUB_SHA" --title "Candle $RELEASE_TAG" --notes "$notes"
           fi
