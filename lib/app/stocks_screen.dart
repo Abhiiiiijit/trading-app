@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/widgets/candle_mark.dart';
 import '../features/holdings/presentation/pages/holdings_page.dart';
 import '../features/market/presentation/pages/explore_page.dart';
 import '../features/market/presentation/widgets/ticker_strip.dart';
@@ -58,24 +59,11 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 8, 4),
       child: Row(
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: scheme.primaryContainer,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              Icons.trending_up,
-              size: 22,
-              color: scheme.onPrimaryContainer,
-            ),
-          ),
+          const CandleMark(),
           const SizedBox(width: 12),
           Expanded(
             child: Semantics(

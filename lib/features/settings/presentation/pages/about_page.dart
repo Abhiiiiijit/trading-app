@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/widgets/candle_mark.dart';
 import '../widgets/settings_widgets.dart';
 
 /// Profile › About: version, how the app works, and credits.
@@ -12,7 +13,6 @@ class AboutPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final secondary = theme.textTheme.bodySmall?.copyWith(
       color: context.marketColors.textSecondary,
     );
@@ -22,25 +22,11 @@ class AboutPage extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           const SizedBox(height: 16),
-          Center(
-            child: Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: scheme.primaryContainer,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Icon(
-                Icons.trending_up,
-                size: 40,
-                color: scheme.onPrimaryContainer,
-              ),
-            ),
-          ),
+          const Center(child: CandleMark(size: 72)),
           const SizedBox(height: 12),
           Center(
             child: Text(
-              'Stocks',
+              'Candle',
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -86,7 +72,7 @@ class AboutPage extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => showLicensePage(
               context: context,
-              applicationName: 'Stocks',
+              applicationName: 'Candle',
               applicationVersion: version,
             ),
           ),
