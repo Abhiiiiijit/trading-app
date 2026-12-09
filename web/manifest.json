@@ -1,11 +1,11 @@
 {
-    "name": "trading_app",
-    "short_name": "trading_app",
+    "name": "Candle",
+    "short_name": "Candle",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0B0F16",
+    "theme_color": "#0B0F16",
+    "description": "Candle: paper trading with live simulated NSE prices.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -47,7 +47,7 @@ class TradingApp extends StatelessWidget {
             (cubit) => cubit.state.appearance.theme,
           );
           return MaterialApp(
-            title: 'Stocks',
+            title: 'Candle',
             debugShowCheckedModeBanner: false,
             showPerformanceOverlay: showPerformanceOverlay,
             theme: AppTheme.light(),
