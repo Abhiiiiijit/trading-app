@@ -132,27 +132,100 @@ Domain (entities, repository interfaces, use cases)   ← pure Dart, no Flutter
 Data (models / JSON, data sources, repository implementations)
 ```
 
+### Top level
+
 ```
 lib/
-├── main.dart
-├── app/                  # app widget, home shell + Stocks screen, router,
-│                         # theme, glass and floating bar widgets
-├── core/                 # Money, Result/Failure, use-case contracts, DI,
-│                         # storage, flush scheduler, shared widgets (StockLogo)
-└── features/
-    ├── market/           # mock feed, MarketRepository, MarketBloc,
-    │                     # Explore, Search, ticker strip, recently viewed
-    ├── watchlist/        # watchlists: domain, JSON persistence, WatchlistBloc, UI
-    ├── portfolio/        # wallet, holdings, orders: execution, validation,
-    │                     # persistence, PortfolioBloc, Orders page
-    ├── order_ticket/     # Buy/Sell ticket and confirmation (presentation only)
-    ├── holdings/         # valuation, totals, sorting, HoldingsBloc, Holdings page
-    └── settings/         # saved appearance + profile, Profile tab and its
-                          # screens, market feed controls (tick rate, pause)
+├── main.dart        # entry point: DI setup, font licence, runApp
+├── app/             # the shell: navigation, routing, theme, glass
+├── core/            # shared building blocks used by every feature
+└── features/        # one folder per feature, each split into layers
 ```
 
-Each feature folder contains `domain/`, `data/` and `presentation/`. The
-`test/` folder mirrors `lib/`.
+### `app/`: the shell
+
+```
+app/
+├── app.dart                   # TradingApp: MaterialApp, providers, theme mode
+├── home_shell.dart            # Stocks | Profile tabs + floating bottom bar
+├── stocks_screen.dart         # header, ticker strip, pinned section tabs
+├── router.dart                # AppRouter: every push and section jump
+├── navigation/
+│   └── home_tab_cubit.dart    # current tab and Stocks section
+├── theme/                     # app_theme, app_colors, app_text_styles
+└── widgets/
+    ├── floating_nav_bar.dart  # the glass bottom bar
+    ├── glass.dart             # Glass panel + GlassBackground glows
+    └── section_scaffold.dart  # keeps FABs and SnackBars above the bar
+```
+
+### `core/`: shared building blocks
+
+| Folder | What's in it |
+|---|---|
+| `money/` | `Money` (integer paise), `Percent` (basis points), rounding, ₹ formatting |
+| `result/`, `error/` | `Result<T>` with `Failure` types, data-layer exceptions |
+| `usecase/` | The `UseCase` contract every feature implements |
+| `di/` | `injection_container.dart`: the `get_it` composition root |
+| `storage/` | `KeyValueStore` over `shared_preferences` |
+| `scheduling/` | `FlushScheduler`: batches ticks into one UI update per frame |
+| `utils/` | Clock, order-id generator, serial task queue |
+| `presentation/` | `UiMessage` for one-off SnackBars |
+| `widgets/` | `CandleMark`, `StockLogo`, `ChangeText`, `FlashOnChange`, `EmptyState` |
+
+### `features/`: by layer
+
+Every feature has the same three layers. Domain is pure Dart. Data implements
+the domain's repository interfaces. Presentation only calls use cases.
+
+| Feature | Domain | Data | Presentation |
+|---|---|---|---|
+| **market** | `Stock`, `Quote`, `FeedStatus`, `MarketConfig`, `MarketRepository`, market use cases | `MockMarketFeedDataSource` (the simulated exchange), stock universe, tick and stock models | `MarketBloc`, `RecentlyViewedCubit`; Explore and Search pages; ticker strip, live quote tile, live indicator |
+| **watchlist** | `Watchlist`, `WatchlistRules`, `WatchlistRepository`, use cases | JSON local data source and model | `WatchlistBloc`; Watchlists page; selector, stock picker, name dialog, reset tile |
+| **portfolio** | `Portfolio` (wallet + holdings), `Holding`, `Order`, `OrderSide`, `OrderValidator`, use cases | JSON local data source and model | `PortfolioBloc`; Orders page; side chip, reset tile |
+| **order_ticket** | (uses portfolio's) | (none) | `OrderTicketCubit`; ticket and confirmation pages; side toggle, summary row |
+| **holdings** | `HoldingValuation`, `HoldingsSummary`, `HoldingsView`, `HoldingsSort`, use cases | Saved sort preference | `HoldingsBloc`; Holdings page; holding tile, summary card, sort sheet |
+| **settings** | `Appearance`, `UserProfile`, `PreferencesRepository`, use cases | Saved preferences | `PreferencesCubit`, `DebugSettingsCubit`; Profile, Edit profile, Appearance, Market feed, Data and About pages |
+
+Inside each feature the folders are the same, for example:
+
+```
+features/market/
+├── domain/
+│   ├── entities/        # stock.dart, quote.dart, feed_status.dart
+│   ├── repositories/    # market_repository.dart (interface)
+│   ├── usecases/        # market_usecases.dart
+│   └── market_config.dart
+├── data/
+│   ├── datasources/     # market_feed_datasource.dart (interface),
+│   │                    # mock_market_feed_datasource.dart, stock_universe_…
+│   ├── models/          # price_tick_model.dart, stock_model.dart
+│   └── repositories/    # market_repository_impl.dart
+└── presentation/
+    ├── bloc/            # market_bloc / _event / _state
+    ├── cubit/           # recently_viewed_cubit.dart
+    ├── pages/           # explore_page.dart, search_page.dart
+    └── widgets/         # ticker_strip, live_quote_tile, live_indicator
+```
+
+### How features depend on each other
+
+```
+                 market  (prices: everything builds on it)
+               ▲    ▲    ▲
+               │    │    │
+       watchlist    │    portfolio  (wallet, orders)
+                    │      ▲    ▲
+                    │      │    │
+                 holdings ─┘    order_ticket
+```
+
+- **holdings** values **portfolio** positions with **market** prices.
+- **order_ticket** places orders through **portfolio** at the **market** price.
+- Explore (market) and Profile (settings) pages also show portfolio and
+  watchlist data, but only in presentation: no domain depends on them.
+
+The `test/` folder mirrors `lib/`.
 
 ## Key design decisions
 
