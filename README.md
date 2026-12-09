@@ -51,6 +51,27 @@ prices.
   </tr>
 </table>
 
+## Install the APK
+
+No Flutter needed: download `candle-v*.apk` from the latest
+[GitHub release](https://github.com/Abhiiiiijit/trading-app/releases/latest) on an
+Android phone, open it and allow installs from that source. The APK is signed
+with a debug key, so it's for reviewing, not for the Play Store.
+
+Releases are built by GitHub Actions (`.github/workflows/release-apk.yml`):
+pushing a version tag analyzes, tests, builds the APK and attaches it, with a
+SHA-256 checksum, to a release of that name.
+
+```bash
+git tag v1.0.0
+```
+
+```bash
+git push origin v1.0.0
+```
+
+Every pull request also runs format, analyze and tests (`.github/workflows/ci.yml`).
+
 ## Run it
 
 Requires the Flutter **stable** channel (built with Flutter 3.50 / Dart 3.14).
