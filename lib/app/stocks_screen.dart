@@ -116,6 +116,7 @@ class _SectionTabsDelegate extends SliverPersistentHeaderDelegate {
             border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final section in StocksSection.values)
                 Expanded(
@@ -148,34 +149,39 @@ class _SectionTab extends StatelessWidget {
       child: InkWell(
         key: ValueKey('section-${section.name}'),
         onTap: () => context.read<HomeTabCubit>().showSection(section),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Text(
-              section.label,
-              maxLines: 1,
-              overflow: TextOverflow.fade,
-              softWrap: false,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: selected ? scheme.primary : scheme.onSurfaceVariant,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Stack(
+            alignment: Alignment.center,
+            children: [
+              Text(
+                section.label,
+                maxLines: 1,
+                overflow: TextOverflow.fade,
+                softWrap: false,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
               ),
-            ),
-            Positioned(
-              bottom: 0,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: selected ? 32 : 0,
-                height: 3,
-                decoration: BoxDecoration(
-                  color: scheme.primary,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(3),
+              // A bar that spans most of the tab and sits on the divider,
+              // so it never touches the label.
+              Positioned(
+                bottom: 0,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOut,
+                  width: selected ? constraints.maxWidth * 0.76 : 0,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: scheme.primary,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(3),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
