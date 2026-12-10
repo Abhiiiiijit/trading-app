@@ -10,6 +10,7 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/widgets/glass.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/money/money_formatter.dart';
+import '../../../../core/utils/stable_slots.dart';
 import '../../../../core/widgets/change_text.dart';
 import '../../../../core/widgets/stock_logo.dart';
 import '../../../holdings/domain/entities/holdings_summary.dart';
@@ -197,6 +198,9 @@ class _RecentlyViewed extends StatelessWidget {
 }
 
 /// The four biggest gainers or losers of the day.
+///
+/// Cards keep their places as prices move: a card only changes when its
+/// stock drops out of the top four, and the newcomer takes that same slot.
 class _TopMovers extends StatefulWidget {
   const _TopMovers();
 
@@ -207,7 +211,15 @@ class _TopMovers extends StatefulWidget {
 class _TopMoversState extends State<_TopMovers> {
   bool _gainers = true;
 
+  /// The symbols in the order they are shown.
+  List<String> _slots = const [];
+
   static const _count = 4;
+
+  void _showGainers(bool gainers) => setState(() {
+    _gainers = gainers;
+    _slots = const []; // a new list starts in rank order
+  });
 
   /// The movers' symbols, joined so an unchanged ranking compares equal and
   /// a plain tick does not rebuild the grid (each card binds its own quote).
@@ -228,7 +240,8 @@ class _TopMoversState extends State<_TopMovers> {
     final ranking = context.select<MarketBloc, String>(
       (bloc) => _ranking(bloc.state),
     );
-    final symbols = ranking.isEmpty ? const <String>[] : ranking.split(',');
+    final ranked = ranking.isEmpty ? const <String>[] : ranking.split(',');
+    final symbols = _slots = stableSlots(_slots, ranked);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -242,7 +255,7 @@ class _TopMoversState extends State<_TopMovers> {
                 label: 'Gainers',
                 selected: _gainers,
                 color: context.marketColors.gain,
-                onSelected: () => setState(() => _gainers = true),
+                onSelected: () => _showGainers(true),
               ),
               const SizedBox(width: 6),
               _MoverChip(
@@ -250,7 +263,7 @@ class _TopMoversState extends State<_TopMovers> {
                 label: 'Losers',
                 selected: !_gainers,
                 color: context.marketColors.loss,
-                onSelected: () => setState(() => _gainers = false),
+                onSelected: () => _showGainers(false),
               ),
             ],
           ),
@@ -277,7 +290,10 @@ class _TopMoversState extends State<_TopMovers> {
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
               childAspectRatio: 1.75,
-              children: [for (final s in symbols) _MoverCard(symbol: s)],
+              children: [
+                for (final s in symbols)
+                  _MoverCard(key: ValueKey('mover-card-$s'), symbol: s),
+              ],
             ),
           ),
       ],
@@ -286,7 +302,7 @@ class _TopMoversState extends State<_TopMovers> {
 }
 
 class _MoverCard extends StatelessWidget {
-  const _MoverCard({required this.symbol});
+  const _MoverCard({super.key, required this.symbol});
 
   final String symbol;
 

@@ -20,7 +20,7 @@ so the links work for people who have access to it.
 | Workflow | Runs on | Does |
 |---|---|---|
 | `ci.yml` | every PR and push to `main` | Format check, analyze, tests |
-| `app-builds.yml` | every PR and push to `main` | Builds the APK (Ubuntu) and the iOS device and Simulator apps (macOS). On `main`, it replaces the **latest** release with these builds. |
+| `app-builds.yml` | every push to `main`, or by hand (not on PRs, which are gated on `ci.yml` only) | Builds the APK (Ubuntu) and the iOS device and Simulator apps (macOS). On `main`, it replaces the **latest** release with these builds. |
 | `release-apk.yml` | a `v*` tag, or by hand | A numbered release (for example `v1.0.0`) with the APK |
 
 To cut a numbered release, open **Actions › Release APK › Run workflow**, pick
