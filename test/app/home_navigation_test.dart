@@ -97,6 +97,20 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  testWidgets('Gainers/Losers chips show no tick', (tester) async {
+    await pumpApp(tester);
+    final chips = tester.widgetList<ChoiceChip>(
+      find.descendant(
+        of: find.byKey(const ValueKey('movers-gainers')),
+        matching: find.byType(ChoiceChip),
+      ),
+    );
+    expect(chips, isNotEmpty);
+    expect(chips.every((c) => c.showCheckmark == false), isTrue);
+    expect(find.byIcon(Icons.check), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('opening a ticket adds the stock to Recently viewed', (
     tester,
   ) async {

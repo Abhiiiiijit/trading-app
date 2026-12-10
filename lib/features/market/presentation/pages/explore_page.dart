@@ -250,20 +250,20 @@ class _TopMoversState extends State<_TopMovers> {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ChoiceChip(
+              _MoverChip(
                 key: const ValueKey('movers-gainers'),
-                label: const Text('Gainers'),
+                label: 'Gainers',
                 selected: _gainers,
-                visualDensity: VisualDensity.compact,
-                onSelected: (_) => _showGainers(true),
+                color: context.marketColors.gain,
+                onSelected: () => _showGainers(true),
               ),
               const SizedBox(width: 6),
-              ChoiceChip(
+              _MoverChip(
                 key: const ValueKey('movers-losers'),
-                label: const Text('Losers'),
+                label: 'Losers',
                 selected: !_gainers,
-                visualDensity: VisualDensity.compact,
-                onSelected: (_) => _showGainers(false),
+                color: context.marketColors.loss,
+                onSelected: () => _showGainers(false),
               ),
             ],
           ),
@@ -441,6 +441,42 @@ class _PortfolioCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Gainers/Losers toggle chip: outlined, no tick, and tinted with the
+/// price-direction colour when selected.
+class _MoverChip extends StatelessWidget {
+  const _MoverChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.color,
+    required this.onSelected,
+  });
+
+  final String label;
+  final bool selected;
+  final Color color;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      showCheckmark: false,
+      visualDensity: VisualDensity.compact,
+      backgroundColor: Colors.transparent,
+      selectedColor: color.withValues(alpha: 0.1),
+      side: BorderSide(color: selected ? color : scheme.outlineVariant),
+      labelStyle: TextStyle(
+        color: selected ? color : scheme.onSurfaceVariant,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+      ),
+      onSelected: (_) => onSelected(),
     );
   }
 }
