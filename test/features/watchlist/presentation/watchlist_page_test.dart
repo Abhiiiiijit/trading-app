@@ -173,6 +173,39 @@ void main() {
     expect(visibleOrder(tester), ['RELIANCE', 'SBIN']);
   });
 
+  testWidgets('the picker toggles: the check mark removes a stock again, '
+      'rows are tappable and the header counts', (tester) async {
+    await openWatchlists(tester);
+    final bloc = blocOf(tester);
+    final before = bloc.state.selected!.symbols;
+
+    await tester.tap(find.text('Add stocks'));
+    await tester.pumpAndSettle();
+    expect(find.text('${before.length} of 10 in this list'), findsOneWidget);
+
+    // A stock already in the list offers Remove, and tapping it undoes.
+    final first = before.first;
+    await tester.tap(find.byTooltip('Remove $first'));
+    await tester.pump();
+    expect(bloc.state.selected!.symbols, isNot(contains(first)));
+    expect(find.byTooltip('Add $first'), findsOneWidget);
+    expect(
+      find.text('${before.length - 1} of 10 in this list'),
+      findsOneWidget,
+    );
+
+    // Tapping the row itself adds it back.
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(ValueKey(first)),
+        matching: find.text(first),
+      ),
+    );
+    await tester.pump();
+    expect(bloc.state.selected!.symbols, contains(first));
+    expect(find.text('${before.length} of 10 in this list'), findsOneWidget);
+  });
+
   testWidgets('two watchlists with the same stock show identical prices', (
     tester,
   ) async {
