@@ -1,10 +1,10 @@
-# Builds the Android APK and the iOS app on every pull request, so a broken
-# build shows up before merging. On every merge to main the builds are also
-# published to the rolling "latest" GitHub release, which the README links to.
+# Builds the Android APK and the iOS app on every merge to main and publishes
+# them to the rolling "latest" GitHub release, which the README links to.
+# Pull requests are only gated on lint and tests (ci.yml), so these slow
+# builds don't run there; start one by hand from the Actions tab if needed.
 name: App builds
 
 on:
-  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
