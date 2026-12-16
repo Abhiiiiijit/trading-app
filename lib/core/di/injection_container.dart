@@ -9,6 +9,7 @@ import '../../features/holdings/presentation/bloc/holdings_bloc.dart';
 import '../../features/market/data/datasources/market_feed_datasource.dart';
 import '../../features/market/data/datasources/mock_market_feed_datasource.dart';
 import '../../features/market/data/datasources/stock_universe_local_datasource.dart';
+import '../../features/market/data/datasources/websocket_market_feed_datasource.dart';
 import '../../features/market/data/repositories/market_repository_impl.dart';
 import '../../features/market/domain/repositories/market_repository.dart';
 import '../../features/market/domain/usecases/market_usecases.dart';
@@ -32,6 +33,7 @@ import '../../features/watchlist/data/repositories/watchlist_repository_impl.dar
 import '../../features/watchlist/domain/repositories/watchlist_repository.dart';
 import '../../features/watchlist/domain/usecases/watchlist_usecases.dart';
 import '../../features/watchlist/presentation/bloc/watchlist_bloc.dart';
+import '../config/backend_config.dart';
 import '../scheduling/flush_scheduler.dart';
 import '../storage/key_value_store.dart';
 import '../utils/clock.dart';
@@ -45,9 +47,13 @@ final sl = GetIt.instance;
 /// Wires data sources → repositories → use cases → blocs.
 ///
 /// Parameters let tests substitute storage, the feed and the flush scheduler.
+/// Without an explicit [marketFeed], the feed is the in-app mock unless
+/// [backend] names a server (`--dart-define=BACKEND_URL=...`), in which case
+/// prices come from its WebSocket.
 Future<void> configureDependencies({
   KeyValueStore? keyValueStore,
   MarketFeedDataSource? marketFeed,
+  BackendConfig backend = const BackendConfig.fromEnvironment(),
   FlushScheduler? flushScheduler,
   Clock? clock,
 }) async {
@@ -65,13 +71,17 @@ Future<void> configureDependencies({
       flushScheduler ?? const FrameFlushScheduler(),
     );
 
-  _registerMarket(marketFeed ?? MockMarketFeedDataSource());
+  _registerMarket(marketFeed ?? _defaultFeed(backend));
   _registerWatchlists();
   _registerPortfolio();
   _registerOrderTicket();
   _registerHoldings();
   _registerSettings();
 }
+
+MarketFeedDataSource _defaultFeed(BackendConfig backend) => backend.isEnabled
+    ? WebSocketMarketFeedDataSource(uri: backend.marketSocketUri)
+    : MockMarketFeedDataSource();
 
 void _registerMarket(MarketFeedDataSource feed) {
   final repository = MarketRepositoryImpl(
