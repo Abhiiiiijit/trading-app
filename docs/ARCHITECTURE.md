@@ -65,7 +65,7 @@ the domain's repository interfaces. Presentation only calls use cases.
 
 | Feature | Domain | Data | Presentation |
 |---|---|---|---|
-| **market** | `Stock`, `Quote`, `FeedStatus`, `MarketConfig`, `MarketRepository`, market use cases | `MockMarketFeedDataSource` (the simulated exchange), stock universe, tick and stock models | `MarketBloc`, `RecentlyViewedCubit`; Explore and Search pages; ticker strip, live quote tile, live indicator |
+| **market** | `Stock`, `Quote`, `FeedStatus`, `MarketConfig`, `MarketRepository`, market use cases | `MockMarketFeedDataSource` (the simulated exchange), optional `WebSocketMarketFeedDataSource`, stock universe, tick and stock models | `MarketBloc`, `RecentlyViewedCubit`; Explore and Search pages; ticker strip, live quote tile, live indicator |
 | **watchlist** | `Watchlist`, `WatchlistRules`, `WatchlistRepository`, use cases | JSON local data source and model | `WatchlistBloc`; Watchlists page; selector, stock picker, name dialog, reset tile |
 | **portfolio** | `Portfolio` (wallet + holdings), `Holding`, `Order`, `OrderSide`, `OrderValidator`, use cases | JSON local data source and model | `PortfolioBloc`; Orders page; side chip, reset tile |
 | **order_ticket** | (uses portfolio's) | (none) | `OrderTicketCubit`; ticket and confirmation pages; side toggle, summary row |
@@ -125,6 +125,16 @@ arithmetic too, so what is shown is exactly what is stored (e.g. `₹1,23,456.75
 - **Price model:** a random walk that drifts back towards each stock's opening price. Moves are snapped to the ₹0.05 tick size and capped at ±20%.
 - **Rate:** `ticksPerSecondPerStock`, default `MarketConfig.defaultTicksPerSecondPerStock = 2`. It can be changed at runtime in Profile › Market feed.
 - **Timing:** one periodic timer emits as many ticks as the elapsed time calls for, each to a random stock, so arrivals are bursty like a real market. Elapsed time comes from `timer.tick`, so a busy event loop doesn't slow the feed down.
+
+### Optional WebSocket feed (backend mode)
+The mock feed is the default, so `flutter run` needs no setup. Starting the app with
+`--dart-define=BACKEND_URL=http://10.0.2.2:8080` swaps in `WebSocketMarketFeedDataSource`,
+which implements the same `MarketFeedDataSource` interface (`BackendConfig` turns the URL
+into `ws://…/ws/market`). The mode is fixed at launch, so mock and server prices never mix.
+- **Protocol:** plain WebSocket, JSON text frames. The client sends `subscribe` with every symbol; the server answers with a `snapshot` and then batched `ticks`. Prices are decimal strings parsed exactly with `Money.parse`; number-typed or malformed prices are skipped.
+- **Ordering:** `seq` rises by one per tick. Duplicates are ignored; a gap re-subscribes and waits for a fresh snapshot.
+- **Reconnect:** on any drop it reconnects after 1, 2, 4, then 8 s (repeating), re-subscribes, and resets the backoff once a snapshot arrives. It never falls back to the mock silently.
+- **Controls:** the server owns the tick rate, so the rate setting is ignored in this mode. Pause is client side; resuming asks for a fresh snapshot.
 
 `MarketRepository` keeps the latest quote per symbol. Every screen reads prices from it,
 including order execution: a market order fills at the latest quote the
